@@ -1,9 +1,15 @@
 /* App */
 "app.name" = "MAIORAL";
-"start.title" = "最初に全体像をつかもう";
-"start.subtitle" = "MAIORALは、作成→学習→聞き流し→通知復習までを1つの流れで回せる暗記アプリです。";
+"splash.tagline" = "Practice. Recall. Present.";
+"start.eyebrow" = "発表暗記";
+"start.title" = "言葉を、発表前の手元へ";
+"start.subtitle" = "要点をカードにして、見ずに言える状態へ。";
 "start.cta" = "はじめる";
-"start.tutorial_cta" = "タップ式チュートリアルを開始";
+"start.tutorial_cta" = "操作を見ながら始める";
+"start.note.title" = "まずは3語から";
+"start.note.body" = "最初のデッキを作ったら、発表で詰まりやすい単語だけを入れてください。カードはあとから追加できます。";
+"start.metric.words" = "つまずく語だけ";
+"start.metric.recall" = "通知で復習";
 
 /* Tabs */
 "tab.home" = "ホーム";
@@ -12,7 +18,7 @@
 
 /* Home */
 "home.welcome" = "MAIORALへようこそ";
-"home.subtitle" = "スマートなフラッシュカードでプレゼンを極める";
+"home.subtitle" = "発表で詰まりやすい言葉を、短く繰り返す";
 "home.recent" = "最近のデッキ";
 "home.new_deck" = "新しいデッキを作成";
 "home.empty" = "デッキがありません。\n作成してスタートしましょう！";
@@ -124,14 +130,14 @@
 "tutorial.guide.step3.body" = "設定画面で、曜日・時間・コメント付きのリマインダーを複数登録できます。";
 "tutorial.guide.done" = "準備OK";
 "tutorial.guide.done.body" = "まずは手動入力デッキを1つ作って、3語だけ追加して始めましょう。";
-"tutorial.page1.title" = "1. デッキを作成";
-"tutorial.page1.body" = "ホームまたはデッキ画面の＋から、手動入力・CSV・PDF・スライド取り込みでデッキを作れます。用途別にデッキを分けると復習しやすくなります。";
-"tutorial.page2.title" = "2. 学習とクイズ";
-"tutorial.page2.body" = "学習ではカードをめくって確認し、クイズでは正誤で習熟度が更新されます。習熟度は一覧や進捗リングに反映されます。";
-"tutorial.page3.title" = "3. 聞き流しモード";
-"tutorial.page3.body" = "聞き流しは単語ごとに自動再生します。ループ再生・英訳→和訳・英訳のみ・再生間隔を設定でき、移動中の復習に向いています。";
-"tutorial.page4.title" = "4. 復習通知";
-"tutorial.page4.body" = "通知はデッキからランダムな単語を出します。曜日と時間は設定画面で複数登録でき、短時間の思い出し復習に使えます。";
+"tutorial.page1.title" = "作る";
+"tutorial.page1.body" = "手入力、CSV、PDF、スライドから必要な言葉だけを集めます。";
+"tutorial.page2.title" = "思い出す";
+"tutorial.page2.body" = "表を見て、意味や説明を思い出してから裏面で確認します。";
+"tutorial.page3.title" = "声に出す";
+"tutorial.page3.body" = "聞き流しやリハーサルで、発表中に出したい言葉を体に入れます。";
+"tutorial.page4.title" = "通知";
+"tutorial.page4.body" = "通知やクイズで、忘れかけた言葉を短時間で思い出します。";
 "deck.slide_notes" = "セリフ一覧";
 "deck.slide_notes_empty" = "（未入力）";
 
@@ -207,6 +213,11 @@
 "settings.reminder_time" = "時間";
 "settings.reminder_comment" = "コメント";
 "settings.reminder_comment_placeholder" = "例: 発表練習 15分";
+"settings.appearance" = "外観";
+"settings.theme" = "表示モード";
+"settings.theme.system" = "システム設定";
+"settings.theme.light" = "ライト";
+"settings.theme.dark" = "ダーク";
 
 /* Glossary */
 "glossary.title" = "専門用語辞書";
@@ -229,7 +240,8 @@
 /* Notifications */
 "notification.title" = "学習の時間です！📚";
 "notification.body" = "デッキを復習しましょう：%@";
-"notification.word_body" = "\"%@\" を復習しよう（%@）";
+"notification.word_body" = "%@（%@）";
+"notification.recall_prompt" = "意味を思い出す";
 "notification.fallback_body" = "今日の学習をはじめましょう";
 
 /* General */

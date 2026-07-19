@@ -6,6 +6,7 @@ struct SettingsView: View {
     @EnvironmentObject var coachMark: CoachMarkManager
     @State private var showAddReminder = false
     @State private var reminderRules: [ReminderRule] = []
+    @AppStorage("appearance.mode") private var appearanceMode = AppearanceMode.system.rawValue
 
     var body: some View {
         NavigationStack {
@@ -33,6 +34,14 @@ struct SettingsView: View {
                         showAddReminder = true
                     } label: {
                         Label(L("settings.add_reminder"), systemImage: "plus.circle")
+                    }
+                }
+
+                Section(header: Text(L("settings.appearance"))) {
+                    Picker(L("settings.theme"), selection: $appearanceMode) {
+                        ForEach(AppearanceMode.allCases, id: \.self) { mode in
+                            Text(mode.localizedName).tag(mode.rawValue)
+                        }
                     }
                 }
 
@@ -104,6 +113,19 @@ struct SettingsView: View {
         let weekday = weekdaySymbols[index]
         let time = String(format: "%02d:%02d", rule.hour, rule.minute)
         return "\(weekday)  \(time)"
+    }
+}
+
+private extension AppearanceMode {
+    var localizedName: String {
+        switch self {
+        case .system:
+            return L("settings.theme.system")
+        case .light:
+            return L("settings.theme.light")
+        case .dark:
+            return L("settings.theme.dark")
+        }
     }
 }
 

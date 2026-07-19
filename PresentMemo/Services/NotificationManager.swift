@@ -23,6 +23,7 @@ class NotificationManager {
 
     private let rulesKey = "pm.reminder.rules.v1"
     private let requestPrefix = "pm.reminder.rule."
+    private let scheduledOccurrencesPerRule = 8
 
     func requestPermission() {
         UNUserNotificationCenter.current()
@@ -58,8 +59,14 @@ class NotificationManager {
     }
 
     func cancel(for id: UUID) {
-        UNUserNotificationCenter.current()
-            .removePendingNotificationRequests(withIdentifiers: [id.uuidString])
+        let center = UNUserNotificationCenter.current()
+        let prefix = requestPrefix + id.uuidString
+        center.getPendingNotificationRequests { requests in
+            let ids = requests
+                .map(\.identifier)
+                .filter { $0.hasPrefix(prefix) }
+            center.removePendingNotificationRequests(withIdentifiers: ids)
+        }
     }
 
     func cancelAll() {
@@ -77,43 +84,44 @@ class NotificationManager {
             guard !rules.isEmpty else { return }
 
             for rule in rules {
-                let content = self.makeContent(decks: decks, rule: rule)
-
-                var date = DateComponents()
-                date.weekday = min(max(rule.weekday, 1), 7)
-                date.hour = min(max(rule.hour, 0), 23)
-                date.minute = min(max(rule.minute, 0), 59)
-
-                let trigger = UNCalendarNotificationTrigger(dateMatching: date, repeats: true)
-                let request = UNNotificationRequest(
-                    identifier: self.requestPrefix + rule.id.uuidString,
-                    content: content,
-                    trigger: trigger
-                )
-                center.add(request, withCompletionHandler: nil)
+                let cards = self.notificationCards(from: decks)
+                for occurrence in 0..<self.scheduledOccurrencesPerRule {
+                    let content = self.makeContent(cards: cards, rule: rule, occurrence: occurrence)
+                    let trigger = self.makeTrigger(for: rule, weekOffset: occurrence)
+                    let request = UNNotificationRequest(
+                        identifier: "\(self.requestPrefix)\(rule.id.uuidString).\(occurrence)",
+                        content: content,
+                        trigger: trigger
+                    )
+                    center.add(request, withCompletionHandler: nil)
+                }
             }
         }
     }
 
-    private func makeContent(decks: [Deck], rule: ReminderRule) -> UNMutableNotificationContent {
+    private func makeContent(
+        cards: [(deckName: String, card: Flashcard)],
+        rule: ReminderRule,
+        occurrence: Int
+    ) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
-        content.title = NSLocalizedString("notification.title", comment: "")
+        let subtitleComment = rule.comment.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        if let target = randomCard(from: decks) {
+        if let target = cardForNotification(from: cards, occurrence: occurrence) {
+            content.title = target.card.term
             content.body = String(
                 format: NSLocalizedString("notification.word_body", comment: ""),
-                target.card.term,
+                target.card.definition.isEmpty ? NSLocalizedString("notification.recall_prompt", comment: "") : target.card.definition,
                 target.deckName
             )
-            let subtitleComment = rule.comment.trimmingCharacters(in: .whitespacesAndNewlines)
             if !subtitleComment.isEmpty {
                 content.subtitle = subtitleComment
-            } else if !target.card.definition.isEmpty {
-                content.subtitle = String(target.card.definition.prefix(50))
+            } else {
+                content.subtitle = target.deckName
             }
         } else {
+            content.title = NSLocalizedString("notification.title", comment: "")
             content.body = NSLocalizedString("notification.fallback_body", comment: "")
-            let subtitleComment = rule.comment.trimmingCharacters(in: .whitespacesAndNewlines)
             if !subtitleComment.isEmpty {
                 content.subtitle = subtitleComment
             }
@@ -123,13 +131,45 @@ class NotificationManager {
         return content
     }
 
-    private func randomCard(from decks: [Deck]) -> (deckName: String, card: Flashcard)? {
+    private func notificationCards(from decks: [Deck]) -> [(deckName: String, card: Flashcard)] {
         decks
             .flatMap { deck in
                 deck.cards.map { (deckName: deck.name, card: $0) }
             }
             .filter { !$0.card.term.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-            .randomElement()
+    }
+
+    private func cardForNotification(
+        from cards: [(deckName: String, card: Flashcard)],
+        occurrence: Int
+    ) -> (deckName: String, card: Flashcard)? {
+        guard !cards.isEmpty else { return nil }
+        let sorted = cards.sorted {
+            if $0.card.mastery != $1.card.mastery {
+                return $0.card.mastery < $1.card.mastery
+            }
+            return $0.card.term.localizedStandardCompare($1.card.term) == .orderedAscending
+        }
+        return sorted[occurrence % sorted.count]
+    }
+
+    private func makeTrigger(for rule: ReminderRule, weekOffset: Int) -> UNCalendarNotificationTrigger {
+        let calendar = Calendar.current
+        var components = DateComponents()
+        components.weekday = min(max(rule.weekday, 1), 7)
+        components.hour = min(max(rule.hour, 0), 23)
+        components.minute = min(max(rule.minute, 0), 59)
+
+        let now = Date()
+        let firstDate = calendar.nextDate(
+            after: now,
+            matching: components,
+            matchingPolicy: .nextTime,
+            direction: .forward
+        ) ?? now.addingTimeInterval(60 * 60)
+        let targetDate = calendar.date(byAdding: .weekOfYear, value: weekOffset, to: firstDate) ?? firstDate
+        let triggerComponents = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: targetDate)
+        return UNCalendarNotificationTrigger(dateMatching: triggerComponents, repeats: false)
     }
 
     private func defaultRules() -> [ReminderRule] {

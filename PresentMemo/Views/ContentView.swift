@@ -61,28 +61,33 @@ struct ContentView: View {
 func L(_ key: String) -> String { NSLocalizedString(key, comment: "") }
 
 private struct BrandSplashView: View {
+    @State private var isVisible = false
+
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [Color(red: 0.08, green: 0.13, blue: 0.22), Color(red: 0.06, green: 0.09, blue: 0.16)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+            Color(uiColor: .systemBackground)
             .ignoresSafeArea()
 
             VStack(spacing: 10) {
                 (
                     Text("M")
-                    + Text("AI").foregroundStyle(.red)
+                    + Text("AI").foregroundStyle(StudyTheme.accent)
                     + Text("ORAL")
                 )
-                .font(.system(size: 34, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
-                Text("Memorize + AI + Oral")
-                    .font(.system(size: 18, weight: .medium, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.88))
+                .font(.system(size: 32, weight: .semibold, design: .serif))
+                .foregroundStyle(.primary)
+                Text(L("splash.tagline"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
             .padding(24)
+            .scaleEffect(isVisible ? 1 : 0.96)
+            .opacity(isVisible ? 1 : 0)
+        }
+        .onAppear {
+            withAnimation(.spring(response: 0.55, dampingFraction: 0.82)) {
+                isVisible = true
+            }
         }
     }
 }
@@ -90,80 +95,240 @@ private struct BrandSplashView: View {
 private struct StartView: View {
     let onStart: () -> Void
     let onOpenTutorial: () -> Void
+    @State private var animateIn = false
+    @State private var buttonPulse = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    Text(L("start.title"))
-                        .font(.largeTitle.bold())
-                    Text(L("start.subtitle"))
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-
+                VStack(alignment: .leading, spacing: 24) {
                     VStack(alignment: .leading, spacing: 12) {
-                        featureCard(
-                            title: L("tutorial.page1.title"),
-                            body: L("tutorial.page1.body"),
-                            icon: "square.grid.2x2.fill",
-                            color: .teal
-                        )
-                        featureCard(
-                            title: L("tutorial.page2.title"),
-                            body: L("tutorial.page2.body"),
-                            icon: "rectangle.stack.fill",
-                            color: .blue
-                        )
-                        featureCard(
-                            title: L("tutorial.page3.title"),
-                            body: L("tutorial.page3.body"),
-                            icon: "speaker.wave.2.fill",
-                            color: .orange
-                        )
-                        featureCard(
-                            title: L("tutorial.page4.title"),
-                            body: L("tutorial.page4.body"),
-                            icon: "bell.badge.fill",
-                            color: .indigo
-                        )
+                        Text(L("start.eyebrow"))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(StudyTheme.accent)
+                            .textCase(.uppercase)
+
+                        Text(L("start.title"))
+                            .font(.system(.largeTitle, design: .default, weight: .semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        Text(L("start.subtitle"))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .lineSpacing(2)
+                    }
+                    .padding(.top, 14)
+                    .opacity(animateIn ? 1 : 0)
+                    .offset(y: animateIn ? 0 : 18)
+                    .animation(.spring(response: 0.55, dampingFraction: 0.86), value: animateIn)
+
+                    StudyLoopGraphic()
+                        .opacity(animateIn ? 1 : 0)
+                        .scaleEffect(animateIn ? 1 : 0.94)
+                        .offset(y: animateIn ? 0 : 18)
+                        .animation(.spring(response: 0.6, dampingFraction: 0.82).delay(0.08), value: animateIn)
+
+                    LazyVGrid(
+                        columns: [
+                            GridItem(.flexible(), spacing: 10),
+                            GridItem(.flexible(), spacing: 10)
+                        ],
+                        spacing: 10
+                    ) {
+                        FlowTile(title: L("tutorial.page1.title"), icon: "folder.badge.plus", tint: StudyTheme.accent)
+                            .entryAnimation(animateIn, delay: 0.16)
+                        FlowTile(title: L("tutorial.page2.title"), icon: "rectangle.stack", tint: .blue)
+                            .entryAnimation(animateIn, delay: 0.22)
+                        FlowTile(title: L("tutorial.page3.title"), icon: "speaker.wave.2", tint: .orange)
+                            .entryAnimation(animateIn, delay: 0.28)
+                        FlowTile(title: L("tutorial.page4.title"), icon: "bell", tint: .indigo)
+                            .entryAnimation(animateIn, delay: 0.34)
                     }
 
-                    Button(action: onStart) {
-                        Text(L("start.cta"))
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+                    VStack(spacing: 10) {
+                        Button(action: onStart) {
+                            Text(L("start.cta"))
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 4)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .buttonBorderShape(.roundedRectangle(radius: 8))
+                        .controlSize(.large)
+                        .scaleEffect(buttonPulse ? 1.012 : 1)
+                        .animation(
+                            .easeInOut(duration: 1.35).repeatForever(autoreverses: true),
+                            value: buttonPulse
+                        )
 
-                    Button(action: onOpenTutorial) {
-                        Text(L("start.tutorial_cta"))
-                            .frame(maxWidth: .infinity)
+                        Button(action: onOpenTutorial) {
+                            Label(L("start.tutorial_cta"), systemImage: "hand.tap")
+                                .font(.subheadline.weight(.medium))
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(StudyTheme.accent)
+                        .controlSize(.large)
                     }
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
+                    .opacity(animateIn ? 1 : 0)
+                    .offset(y: animateIn ? 0 : 14)
+                    .animation(.spring(response: 0.55, dampingFraction: 0.86).delay(0.42), value: animateIn)
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(L("start.note.title"))
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.primary)
+                    }
+                    .padding(.horizontal, 2)
+                    .opacity(animateIn ? 1 : 0)
+                    .animation(.easeOut(duration: 0.35).delay(0.55), value: animateIn)
                 }
-                .padding(20)
+                .padding(.horizontal, 22)
+                .padding(.bottom, 28)
             }
+            .background(StudyTheme.background.ignoresSafeArea())
             .navigationTitle(L("app.name"))
             .navigationBarTitleDisplayMode(.inline)
         }
-    }
-
-    private func featureCard(title: String, body: String, icon: String, color: Color) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon)
-                .foregroundStyle(.white)
-                .frame(width: 32, height: 32)
-                .background(color)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.headline)
-                Text(body).font(.subheadline).foregroundStyle(.secondary)
+        .onAppear {
+            animateIn = false
+            buttonPulse = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+                animateIn = true
             }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.85) {
+                buttonPulse = true
+            }
+        }
+    }
+}
+
+private struct StudyLoopGraphic: View {
+    @State private var floatCards = false
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 8)
+                .fill(StudyTheme.card)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .stroke(StudyTheme.border, lineWidth: 1)
+                )
+
+            HStack(spacing: 18) {
+                ZStack {
+                    CardPreview(offset: CGSize(width: -14, height: floatCards ? 9 : 14), rotation: floatCards ? -9 : -6, opacity: 0.55)
+                    CardPreview(offset: CGSize(width: 0, height: floatCards ? -3 : 3), rotation: floatCards ? 1.5 : -1.5, opacity: 1)
+                    CardPreview(offset: CGSize(width: 14, height: floatCards ? -15 : -9), rotation: floatCards ? 9 : 5, opacity: 0.8)
+                }
+                .frame(width: 112, height: 120)
+                .animation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true), value: floatCards)
+
+                VStack(alignment: .leading, spacing: 12) {
+                    MiniMetric(value: "3", label: L("start.metric.words"))
+                    MiniMetric(value: "10m", label: L("start.metric.recall"))
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(18)
+        }
+        .frame(height: 156)
+        .onAppear {
+            floatCards = true
+        }
+    }
+}
+
+private struct CardPreview: View {
+    let offset: CGSize
+    let rotation: Double
+    let opacity: Double
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 8)
+            .fill(Color(uiColor: .systemBackground))
+            .overlay(alignment: .topLeading) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Capsule()
+                        .fill(StudyTheme.accent.opacity(0.85))
+                        .frame(width: 42, height: 6)
+                    Capsule()
+                        .fill(Color.secondary.opacity(0.28))
+                        .frame(width: 74, height: 6)
+                    Capsule()
+                        .fill(Color.secondary.opacity(0.18))
+                        .frame(width: 56, height: 6)
+                    Spacer()
+                    Image(systemName: "text.bubble")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(StudyTheme.accent)
+                }
+                .padding(12)
+            }
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(StudyTheme.border, lineWidth: 1)
+            )
+            .frame(width: 84, height: 108)
+            .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
+            .rotationEffect(.degrees(rotation))
+            .offset(offset)
+            .opacity(opacity)
+    }
+}
+
+private struct MiniMetric: View {
+    let value: String
+    let label: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(value)
+                .font(.system(.title2, design: .rounded, weight: .bold))
+                .foregroundStyle(.primary)
+                .frame(minWidth: 44, alignment: .leading)
+            Text(label)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct FlowTile: View {
+    let title: String
+    let icon: String
+    let tint: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 21, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 30, height: 28, alignment: .leading)
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
             Spacer()
         }
-        .padding(12)
-        .background(Color.primary.opacity(0.05))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .frame(maxWidth: .infinity, minHeight: 86, alignment: .topLeading)
+        .padding(14)
+        .background(StudyTheme.card)
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(StudyTheme.border, lineWidth: 1)
+        )
+    }
+}
+
+private extension View {
+    func entryAnimation(_ isVisible: Bool, delay: Double) -> some View {
+        self
+            .opacity(isVisible ? 1 : 0)
+            .scaleEffect(isVisible ? 1 : 0.9)
+            .offset(y: isVisible ? 0 : 14)
+            .animation(.spring(response: 0.5, dampingFraction: 0.78).delay(delay), value: isVisible)
     }
 }

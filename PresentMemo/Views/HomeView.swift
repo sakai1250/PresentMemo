@@ -255,10 +255,10 @@ struct ProgressRing: View {
 }
 
 enum StudyTheme {
-    static let background = Color(red: 0.96, green: 0.97, blue: 0.95)
-    static let card = Color.white
+    static let background = Color(uiColor: .systemGroupedBackground)
+    static let card = Color(uiColor: .secondarySystemBackground)
     static let accent = Color(red: 0.07, green: 0.54, blue: 0.52)
-    static let accentSoft = Color(red: 0.87, green: 0.95, blue: 0.94)
+    static let accentSoft = Color(uiColor: .tertiarySystemBackground)
     static let navy = Color(red: 0.15, green: 0.22, blue: 0.34)
-    static let border = Color.black.opacity(0.06)
+    static let border = Color(uiColor: .separator).opacity(0.35)
 }

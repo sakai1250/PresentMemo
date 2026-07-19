@@ -1,9 +1,15 @@
 /* App */
 "app.name" = "MAIORAL";
-"start.title" = "Start with the big picture";
-"start.subtitle" = "MAIORAL is a memorization app that connects deck creation, study, listening, and notification-based review in one flow.";
+"splash.tagline" = "Practice. Recall. Present.";
+"start.eyebrow" = "Presentation memory";
+"start.title" = "Keep the words ready";
+"start.subtitle" = "Cards for the points you need to say without looking.";
 "start.cta" = "Get Started";
-"start.tutorial_cta" = "Start Tap-by-Tap Tutorial";
+"start.tutorial_cta" = "Start with guided taps";
+"start.note.title" = "Start with 3 words";
+"start.note.body" = "Create the first deck with only the words that slow you down during rehearsal. You can add more cards later.";
+"start.metric.words" = "hard words";
+"start.metric.recall" = "quick recall";
 
 /* Tabs */
 "tab.home" = "Home";
@@ -12,7 +18,7 @@
 
 /* Home */
 "home.welcome" = "Welcome to MAIORAL";
-"home.subtitle" = "Master your presentations with smart flashcards";
+"home.subtitle" = "Repeat the words that trip you up in rehearsal";
 "home.recent" = "Recent Decks";
 "home.new_deck" = "Create New Deck";
 "home.empty" = "No decks yet.\nCreate one to get started!";
@@ -124,14 +130,14 @@
 "tutorial.guide.step3.body" = "In Settings, you can add multiple reminders with weekday, time, and comment.";
 "tutorial.guide.done" = "You're all set";
 "tutorial.guide.done.body" = "Create one manual deck first and add just 3 words to get started.";
-"tutorial.page1.title" = "1. Create a Deck";
-"tutorial.page1.body" = "Use + on Home or Decks to create decks from manual input, CSV, PDF, or slide import. Splitting decks by purpose makes review easier.";
-"tutorial.page2.title" = "2. Study and Quiz";
-"tutorial.page2.body" = "In Study, flip cards to check. In Quiz, correct/incorrect answers update mastery. Mastery is reflected in lists and progress rings.";
-"tutorial.page3.title" = "3. Listening Mode";
-"tutorial.page3.body" = "Cards are read aloud sequentially. You can configure loop playback, EN -> JA mode, EN-only mode, and playback interval for hands-free review.";
-"tutorial.page4.title" = "4. Review Notifications";
-"tutorial.page4.body" = "Notifications send a random word from your decks. You can add multiple weekday/time reminders in Settings for quick recall sessions.";
+"tutorial.page1.title" = "Build";
+"tutorial.page1.body" = "Collect only the words you need from manual input, CSV, PDFs, or slides.";
+"tutorial.page2.title" = "Recall";
+"tutorial.page2.body" = "Look at the front, say the meaning or explanation, then check the back.";
+"tutorial.page3.title" = "Speak";
+"tutorial.page3.body" = "Use listening and rehearsal modes to make presentation wording feel natural.";
+"tutorial.page4.title" = "Notify";
+"tutorial.page4.body" = "Use quizzes and reminders to refresh the words that are starting to fade.";
 "deck.slide_notes" = "Slide Scripts";
 "deck.slide_notes_empty" = "(empty)";
 
@@ -207,6 +213,11 @@
 "settings.reminder_time" = "Time";
 "settings.reminder_comment" = "Comment";
 "settings.reminder_comment_placeholder" = "e.g. 15-min rehearsal";
+"settings.appearance" = "Appearance";
+"settings.theme" = "Theme";
+"settings.theme.system" = "System";
+"settings.theme.light" = "Light";
+"settings.theme.dark" = "Dark";
 
 /* Glossary */
 "glossary.title" = "Glossary";
@@ -229,7 +240,8 @@
 /* Notifications */
 "notification.title" = "Time to Study! 📚";
 "notification.body" = "Review your deck: %@";
-"notification.word_body" = "Review \"%@\" from %@";
+"notification.word_body" = "%@ (%@)";
+"notification.recall_prompt" = "Recall the meaning";
 "notification.fallback_body" = "Time to start today's study";
 
 /* General */
