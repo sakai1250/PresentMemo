@@ -1,109 +1,215 @@
 import SwiftUI
 import Charts
 
+private enum HomeActiveSheet: Identifiable {
+    case createDeck(AppMode)
+    case scriptPaste
+    case powerPoint
+    case pdfAnalysis
+    case profile
+
+    var id: String {
+        switch self {
+        case .createDeck(let m): return "create_\(m.rawValue)"
+        case .scriptPaste: return "script"
+        case .powerPoint: return "pptx"
+        case .pdfAnalysis: return "pdf"
+        case .profile: return "profile"
+        }
+    }
+}
+
 struct HomeView: View {
     @EnvironmentObject var deckVM: DeckViewModel
     @EnvironmentObject var coachMark: CoachMarkManager
-    @State private var showCreate = false
+    @ObservedObject var stats = UserStatsManager.shared
+    @State private var activeSheet: HomeActiveSheet?
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    // Welcome
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(L("home.welcome")).font(.title2).bold()
-                        Text(L("home.subtitle")).font(.subheadline).foregroundStyle(.secondary)
-                    }.padding(.horizontal)
+            ZStack {
+                AuroraBackground()
 
-                    // Stats row
-                    if !deckVM.decks.isEmpty {
-                        HStack(spacing: 12) {
-                            StatPill(value: "\(deckVM.decks.count)",  label: L("stats.decks"),   icon: "books.vertical.fill",  color: .blue)
-                            StatPill(value: "\(totalCards)",          label: L("stats.cards"),   icon: "rectangle.stack.fill", color: .orange)
-                            StatPill(value: "\(totalMastered)",       label: L("stats.mastered"),icon: "checkmark.seal.fill",  color: .green)
-                        }.padding(.horizontal)
-                    }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 20) {
+                        // Top Header
+                        HStack(alignment: .center) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("PresentMemo")
+                                    .font(.title2.bold())
+                                    .foregroundStyle(Color.primary)
+                                Text("プレゼン原稿・重要単語の暗記")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
 
-                    // Learning chart
-                    if totalCards > 0 {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text(L("home.stats_chart_title"))
-                                .font(.headline)
-                            Chart(masteryData) { item in
-                                BarMark(
-                                    x: .value(L("home.stats_chart_x"), item.label),
-                                    y: .value(L("home.stats_chart_y"), item.count)
-                                )
-                                .foregroundStyle(item.color.gradient)
-                                .annotation(position: .top) {
-                                    Text("\(item.count)")
-                                        .font(.caption2)
-                                        .foregroundStyle(.secondary)
+                            Spacer()
+
+                            // Gamification Badges Button
+                            Button {
+                                activeSheet = .profile
+                            } label: {
+                                HStack(spacing: 6) {
+                                    StreakFlameBadge(streakCount: stats.streakCount, isActiveToday: stats.isStreakActiveToday)
+                                    XpPillBadge(level: stats.level, totalXP: stats.totalXP)
                                 }
                             }
-                            .frame(height: 190)
-                            .chartYAxis { AxisMarks(position: .leading) }
+                            .buttonStyle(.plain)
                         }
-                        .padding()
-                        .background(Color.secondary.opacity(0.08))
-                        .cornerRadius(14)
                         .padding(.horizontal)
-                    }
+                        .padding(.top, 4)
 
-                    // Recent decks
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(L("home.recent")).font(.headline).padding(.horizontal)
-                        if deckVM.decks.isEmpty {
-                            Text(L("home.empty"))
-                                .font(.subheadline).foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                                .frame(maxWidth: .infinity).padding(40)
-                        } else {
-                            ForEach(deckVM.decks.prefix(3)) { deck in
-                                NavigationLink { DeckDetailView(deck: deck) } label: {
-                                    DeckRowCard(deck: deck)
+                        // Daily Quests Widget
+                        dailyQuestsWidget
+
+                        // Quick Start Hero Card (If decks exist)
+                        if let firstDeck = deckVM.decks.first, !firstDeck.cards.isEmpty {
+                            quickStartCard(deck: firstDeck)
+                        }
+
+                        // Stats pills
+                        if !deckVM.decks.isEmpty {
+                            HStack(spacing: 12) {
+                                StatPill(value: "\(deckVM.decks.count)",  label: L("stats.decks"),   icon: "books.vertical.fill",  color: .blue)
+                                StatPill(value: "\(totalCards)",          label: L("stats.cards"),   icon: "rectangle.stack.fill", color: .orange)
+                                StatPill(value: "\(totalMastered)",       label: L("stats.mastered"),icon: "checkmark.seal.fill",  color: .green)
+                            }.padding(.horizontal)
+                        }
+
+                        // Learning chart
+                        if totalCards > 0 {
+                            VStack(alignment: .leading, spacing: 12) {
+                                HStack {
+                                    Text(L("home.stats_chart_title"))
+                                        .font(.headline)
+                                    Spacer()
+                                    Text("習得率 \(Int(overallProgressRatio * 100))%")
+                                        .font(.caption.bold())
+                                        .foregroundStyle(Color.accentColor)
                                 }
-                                .buttonStyle(.plain)
-                                .padding(.horizontal)
-                                .transformAnchorPreference(key: CoachTargetKey.self, value: .bounds) { dict, anchor in
-                                    if deck.id == deckVM.decks.first?.id {
-                                        dict[.tapDeck] = anchor
+
+                                Chart(masteryData) { item in
+                                    BarMark(
+                                        x: .value(L("home.stats_chart_x"), item.label),
+                                        y: .value(L("home.stats_chart_y"), item.count)
+                                    )
+                                    .foregroundStyle(item.color)
+                                    .cornerRadius(4)
+                                    .annotation(position: .top) {
+                                        Text("\(item.count)")
+                                            .font(.caption2.bold())
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                                .frame(height: 160)
+                                .chartYAxis { AxisMarks(position: .leading) }
+                            }
+                            .padding()
+                            .glassCard()
+                            .padding(.horizontal)
+                        }
+
+                        // Recent decks
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack {
+                                Text(L("home.recent")).font(.headline)
+                                Spacer()
+                                NavigationLink {
+                                    DeckListView()
+                                } label: {
+                                    Text("すべて見る")
+                                        .font(.caption.bold())
+                                        .foregroundStyle(Color.accentColor)
+                                }
+                            }
+                            .padding(.horizontal)
+
+                            if deckVM.decks.isEmpty {
+                                Text(L("home.empty"))
+                                    .font(.subheadline).foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.center)
+                                    .frame(maxWidth: .infinity).padding(40)
+                            } else {
+                                ForEach(deckVM.decks.prefix(3)) { deck in
+                                    NavigationLink { DeckDetailView(deck: deck) } label: {
+                                        DeckRowCard(deck: deck)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .padding(.horizontal)
+                                    .transformAnchorPreference(key: CoachTargetKey.self, value: .bounds) { dict, anchor in
+                                        if deck.id == deckVM.decks.first?.id {
+                                            dict[.tapDeck] = anchor
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
 
-                    // Mode cards
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(L("home.new_deck")).font(.headline).padding(.horizontal)
-                        ForEach(AppMode.allCases, id: \.self) { mode in
-                            ModeCard(mode: mode) { showCreate = true }
+                        // Mode cards with direct import flow
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("新しいデッキを作成").font(.headline).padding(.horizontal)
+                            ForEach(AppMode.allCases, id: \.self) { mode in
+                                ModeCard(mode: mode) {
+                                    handleModeTap(mode)
+                                }
                                 .padding(.horizontal)
+                            }
                         }
                     }
+                    .padding(.vertical)
                 }
-                .padding(.vertical)
+
+                // Confetti celebration overlay
+                if stats.showConfetti {
+                    ConfettiView()
+                        .transition(.opacity)
+                        .zIndex(98)
+                }
+
+                // Level Up celebration modal overlay
+                if stats.showLevelUpEffect {
+                    LevelUpModalView(
+                        level: stats.level,
+                        levelTitle: stats.levelTitle,
+                        onDismiss: { stats.showLevelUpEffect = false }
+                    )
+                    .transition(.scale.combined(with: .opacity))
+                    .zIndex(99)
+                }
             }
-            .background(StudyTheme.background.ignoresSafeArea())
-            .navigationTitle(L("app.name"))
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button { showCreate = true } label: {
+                    Button {
+                        activeSheet = .createDeck(.default)
+                    } label: {
                         Image(systemName: "plus.circle.fill").font(.title3)
                     }
                     .coachMarkTarget(.tapCreate)
                 }
             }
-            .sheet(isPresented: $showCreate) { CreateDeckView() }
-            .onChange(of: showCreate) { _, isShowing in
-                if isShowing {
+            .sheet(item: $activeSheet) { sheet in
+                switch sheet {
+                case .createDeck(let mode):
+                    CreateDeckView(initialMode: mode)
+                case .scriptPaste:
+                    ScriptImportView()
+                case .powerPoint:
+                    PPTXImportView()
+                case .pdfAnalysis:
+                    PDFImportView(purpose: .paperAnalysis)
+                case .profile:
+                    ProfileAchievementSheet()
+                }
+            }
+            .onChange(of: activeSheet?.id) { _, newID in
+                if newID != nil {
                     coachMark.advance(from: .tapCreate)
                 }
             }
             .onChange(of: deckVM.decks.count) { oldCount, newCount in
                 if newCount > oldCount {
+                    stats.recordStudy(cardCount: 1)
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                         coachMark.advance(from: .tapSave)
                     }
@@ -112,9 +218,115 @@ struct HomeView: View {
         }
     }
 
+    // MARK: - Subviews
+
+    private var dailyQuestsWidget: some View {
+        Button {
+            activeSheet = .profile
+        } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    HStack(spacing: 6) {
+                        Image(systemName: "checklist")
+                            .foregroundStyle(Color.accentColor)
+                        Text("デイリーミッション")
+                            .font(.subheadline.bold())
+                    }
+                    Spacer()
+                    let completed = stats.dailyQuests.filter(\.isCompleted).count
+                    Text("\(completed) / \(stats.dailyQuests.count) 完了")
+                        .font(.caption.bold())
+                        .foregroundStyle(completed == stats.dailyQuests.count ? Color.green : Color.secondary)
+                }
+
+                // Quests miniature list
+                ForEach(stats.dailyQuests.prefix(2)) { quest in
+                    HStack(spacing: 8) {
+                        Image(systemName: quest.isCompleted ? "checkmark.circle.fill" : "circle")
+                            .font(.caption)
+                            .foregroundStyle(quest.isCompleted ? Color.green : Color.secondary)
+
+                        Text(quest.title)
+                            .font(.caption)
+                            .foregroundStyle(quest.isCompleted ? .secondary : .primary)
+                            .strikethrough(quest.isCompleted, color: .secondary)
+
+                        Spacer()
+
+                        Text("+\(quest.rewardXP) XP")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(quest.isCompleted ? Color.secondary : Color.accentColor)
+                    }
+                }
+            }
+            .padding(14)
+            .glassCard()
+            .padding(.horizontal)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func quickStartCard(deck: Deck) -> some View {
+        NavigationLink {
+            CardStudyView(deck: deck)
+        } label: {
+            HStack(spacing: 14) {
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Color.orange.opacity(0.12))
+                    .frame(width: 44, height: 44)
+                    .overlay(
+                        Image(systemName: "bolt.fill")
+                            .font(.headline)
+                            .foregroundStyle(Color.orange)
+                    )
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("クイック復習")
+                        .font(.subheadline.bold())
+                        .foregroundStyle(.primary)
+
+                    Text("「\(deck.name)」ですぐに暗記をスタート")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(12)
+            .glassCard()
+            .padding(.horizontal)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func handleModeTap(_ mode: AppMode) {
+        switch mode {
+        case .scriptPaste:
+            activeSheet = .scriptPaste
+        case .powerPoint:
+            activeSheet = .powerPoint
+        case .pdfAnalysis:
+            activeSheet = .pdfAnalysis
+        default:
+            activeSheet = .createDeck(mode)
+        }
+    }
+
     var totalCards:   Int { deckVM.decks.reduce(0) { $0 + $1.cards.count } }
     var totalMastered: Int { deckVM.decks.reduce(0) { $0 + $1.masteredCount } }
     var allCards: [Flashcard] { deckVM.decks.flatMap(\.cards) }
+
+    var overallProgressRatio: Double {
+        guard totalCards > 0 else { return 0 }
+        let total = allCards.reduce(0) { $0 + $1.mastery }
+        return Double(total) / Double(totalCards * 5)
+    }
+
     var masteryData: [MasteryChartItem] {
         let grouped = Dictionary(grouping: allCards, by: \.masteryLevel)
         return MasteryLevel.allCases.map { level in
@@ -132,7 +344,7 @@ struct MasteryChartItem: Identifiable {
     var color: Color {
         switch level {
         case .new: return .gray
-        case .learning: return .red
+        case .learning: return .orange
         case .reviewing: return .yellow
         case .mastered: return .green
         }
@@ -148,86 +360,109 @@ struct StatPill: View {
             Text(label).font(.caption2).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 12)
-        .background(StudyTheme.card)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(StudyTheme.border, lineWidth: 1)
-        )
-        .cornerRadius(12)
+        .glassCard(cornerRadius: 11)
     }
 }
 
 struct ModeCard: View {
-    let mode: AppMode; let action: () -> Void
-    var modeColor: Color {
+    let mode: AppMode
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(colorForMode.opacity(0.12))
+                    .frame(width: 42, height: 42)
+                    .overlay(
+                        Image(systemName: mode.iconName)
+                            .font(.headline)
+                            .foregroundStyle(colorForMode)
+                    )
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(mode.localizedName).font(.subheadline.bold())
+                    Text(modeDescription).font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+            }
+            .padding(12)
+            .glassCard()
+        }
+        .buttonStyle(.plain)
+        .transformAnchorPreference(key: CoachTargetKey.self, value: .bounds) { dict, anchor in
+            if mode == .manualInput {
+                dict[.selectManual] = anchor
+            }
+        }
+    }
+
+    var colorForMode: Color {
         switch mode {
         case .default: return .blue
         case .manualInput: return .teal
         case .csvImport: return .indigo
-        case .pdfAnalysis: return .red
-        case .powerPoint: return .orange
+        case .pdfAnalysis: return .orange
+        case .powerPoint: return .red
+        case .scriptPaste: return Color.accentColor
         }
     }
-    var desc: String {
+
+    var modeDescription: String {
         switch mode {
         case .default: return L("mode.default.desc")
         case .manualInput: return L("mode.manual.desc")
         case .csvImport: return L("mode.csv.desc")
         case .pdfAnalysis: return L("mode.pdf.desc")
         case .powerPoint: return L("mode.pptx.desc")
-        }
-    }
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 14) {
-                Image(systemName: mode.iconName)
-                    .font(.title2).foregroundStyle(.white)
-                    .frame(width: 48, height: 48)
-                    .background(modeColor).cornerRadius(12)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(mode.localizedName).font(.subheadline).bold().foregroundStyle(.primary)
-                    Text(desc).font(.caption).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-            }
-            .padding()
-            .background(StudyTheme.card)
-            .overlay(
-                RoundedRectangle(cornerRadius: 14)
-                    .stroke(StudyTheme.border, lineWidth: 1)
-            )
-            .cornerRadius(14)
-            .shadow(color: .black.opacity(0.06), radius: 6, y: 2)
+        case .scriptPaste: return "原稿コピペから重要単語・セリフを自動生成"
         }
     }
 }
 
 struct DeckRowCard: View {
     let deck: Deck
+
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: deck.mode.iconName)
-                .font(.title3).foregroundStyle(.white)
-                .frame(width: 40, height: 40)
-                .background(modeColor).cornerRadius(10)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(deck.name).font(.subheadline).bold()
-                Text(String(format: L("deck.cards_count"), deck.cards.count))
-                    .font(.caption).foregroundStyle(.secondary)
+        HStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(deck.name).font(.headline)
+                HStack(spacing: 8) {
+                    Text(deck.mode.localizedName)
+                        .font(.caption).bold()
+                        .foregroundStyle(modeColor)
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(modeColor.opacity(0.12)).cornerRadius(6)
+
+                    Text("\(deck.cards.count) \(L("stats.cards"))")
+                        .font(.caption).foregroundStyle(.secondary)
+
+                    if let countdown = deck.presentationCountdownText {
+                        Text(countdown)
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(daysRemainingColor)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(daysRemainingColor.opacity(0.12))
+                            .cornerRadius(6)
+                    }
+                }
             }
             Spacer()
-            ProgressRing(progress: deck.progressRatio, size: 32)
+            ProgressRing(progress: deck.progressRatio, size: 36)
         }
-        .padding()
-        .background(StudyTheme.card)
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(StudyTheme.border, lineWidth: 1)
-        )
-        .cornerRadius(12)
-        .shadow(color: .black.opacity(0.05), radius: 4, y: 1)
+        .padding(14)
+        .glassCard()
     }
+
+    var daysRemainingColor: Color {
+        guard let days = deck.daysUntilPresentation else { return .secondary }
+        if days <= 1 { return .red }
+        if days <= 3 { return .orange }
+        return .blue
+    }
+
     var modeColor: Color {
         switch deck.mode {
         case .default: return .blue
@@ -235,6 +470,7 @@ struct DeckRowCard: View {
         case .csvImport: return .indigo
         case .pdfAnalysis: return .red
         case .powerPoint: return .orange
+        case .scriptPaste: return .purple
         }
     }
 }
@@ -243,22 +479,16 @@ struct ProgressRing: View {
     let progress: Double; let size: CGFloat
     var body: some View {
         ZStack {
-            Circle().stroke(Color.gray.opacity(0.2), lineWidth: 3)
+            Circle().stroke(Color.gray.opacity(0.18), lineWidth: 3.5)
             Circle().trim(from: 0, to: progress)
-                .stroke(Color.green, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                .stroke(
+                    Color.accentColor,
+                    style: StrokeStyle(lineWidth: 3.5, lineCap: .round)
+                )
                 .rotationEffect(.degrees(-90))
-            Text("\(Int(progress * 100))%").font(.system(size: size * 0.28)).bold()
+            Text("\(Int(progress * 100))%").font(.system(size: size * 0.28, weight: .bold))
         }
         .frame(width: size, height: size)
         .animation(.easeInOut, value: progress)
     }
-}
-
-enum StudyTheme {
-    static let background = Color(uiColor: .systemGroupedBackground)
-    static let card = Color(uiColor: .secondarySystemBackground)
-    static let accent = Color(red: 0.07, green: 0.54, blue: 0.52)
-    static let accentSoft = Color(uiColor: .tertiarySystemBackground)
-    static let navy = Color(red: 0.15, green: 0.22, blue: 0.34)
-    static let border = Color(uiColor: .separator).opacity(0.35)
 }

@@ -26,6 +26,15 @@ struct RehearsalView: View {
         .navigationTitle(L("rehearsal.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                if !vm.complete && vm.totalSlides > 0 {
+                    Button(L("rehearsal.finish")) {
+                        vm.finishRehearsal()
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                }
+            }
             ToolbarItem(placement: .navigationBarTrailing) { timerSettings }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button { vm.startScoring() } label: {
@@ -59,9 +68,38 @@ struct RehearsalView: View {
     private var slideArea: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                // Slide counter
-                Text("\(vm.slideIndex + 1) / \(vm.totalSlides)")
-                    .font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .center)
+                // Timer & slide counter banner
+                HStack {
+                    HStack(spacing: 4) {
+                        Image(systemName: "stopwatch")
+                        Text(vm.formattedTotalElapsed)
+                    }
+                    .font(.subheadline.bold())
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Color.secondary.opacity(0.12))
+                    .cornerRadius(8)
+
+                    Spacer()
+
+                    Text("\(vm.slideIndex + 1) / \(vm.totalSlides)")
+                        .font(.caption.bold())
+                        .foregroundStyle(.secondary)
+
+                    Spacer()
+
+                    HStack(spacing: 4) {
+                        Image(systemName: "timer")
+                        Text(vm.formattedSlideTime(for: vm.slideIndex))
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Color.secondary.opacity(0.08))
+                    .cornerRadius(8)
+                }
+                .padding(.horizontal)
 
                 // Slide card (image-first)
 #if canImport(UIKit)
@@ -72,21 +110,26 @@ struct RehearsalView: View {
                         .frame(maxWidth: .infinity)
                         .background(Color.black.opacity(0.03))
                         .cornerRadius(12)
+                        .padding(.horizontal)
                 } else {
                     Text(vm.currentBodyText.isEmpty ? "Slide \(vm.slideIndex + 1)" : vm.currentBodyText)
-                        .font(.title3).bold()
+                        .font(.title3.bold())
                         .padding(20)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Color.orange.opacity(0.1))
-                        .cornerRadius(16)
+                        .overlay(RoundedRectangle(cornerRadius: 11).stroke(Color.orange.opacity(0.2), lineWidth: 0.5))
+                        .cornerRadius(11)
+                        .padding(.horizontal)
                 }
 #else
                 Text(vm.currentBodyText.isEmpty ? "Slide \(vm.slideIndex + 1)" : vm.currentBodyText)
-                    .font(.title3).bold()
+                    .font(.title3.bold())
                     .padding(20)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.orange.opacity(0.1))
-                    .cornerRadius(16)
+                    .overlay(RoundedRectangle(cornerRadius: 11).stroke(Color.orange.opacity(0.2), lineWidth: 0.5))
+                    .cornerRadius(11)
+                    .padding(.horizontal)
 #endif
 
                 // Notes reveal
@@ -99,50 +142,59 @@ struct RehearsalView: View {
                         Text(L("rehearsal.phase.keywords")).font(.subheadline).bold()
                         FlowLayout(items: vm.keywords) { kw in
                             Text(kw)
-                                .font(.caption).padding(.horizontal, 10).padding(.vertical, 5)
-                                .background(Color.blue.opacity(0.15)).cornerRadius(20)
+                                .font(.caption).bold()
+                                .padding(.horizontal, 10).padding(.vertical, 4)
+                                .background(Color.orange.opacity(0.2))
+                                .foregroundStyle(.orange)
+                                .cornerRadius(6)
                         }
                     case .fullText:
                         Text(L("rehearsal.phase.full")).font(.subheadline).bold()
-                        Text(vm.currentNotes).font(.body)
+                        Text(vm.currentNotes.isEmpty ? L("deck.slide_notes_empty") : vm.currentNotes)
+                            .font(.body)
+                            .foregroundStyle(vm.currentNotes.isEmpty ? .secondary : .primary)
                     }
                 }
-                .padding()
+                .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color(.secondarySystemBackground))
-                .cornerRadius(12)
-                .animation(.easeInOut(duration: 0.4), value: vm.phase)
+                .overlay(RoundedRectangle(cornerRadius: 11).stroke(Color(uiColor: .separator).opacity(0.4), lineWidth: 0.5))
+                .cornerRadius(11)
+                .padding(.horizontal)
             }
-            .padding()
+            .padding(.top, 8)
         }
     }
 
     // MARK: Control bar
     private var controlBar: some View {
-        HStack(spacing: 20) {
+        HStack {
             Button { vm.prevSlide() } label: {
                 Image(systemName: "chevron.left.circle.fill")
-                    .font(.title2)
-                    .foregroundStyle(vm.slideIndex > 0 ? .primary : .tertiary)
-            }.disabled(vm.slideIndex == 0)
+                    .font(.title2).foregroundStyle(vm.slideIndex > 0 ? Color.primary : Color.secondary.opacity(0.4))
+            }
+            .disabled(vm.slideIndex == 0)
 
             Spacer()
 
             if !vm.running {
                 Button {
-                    if vm.slideIndex == 0 && vm.phase == .slide { vm.start() }
-                    else { vm.resume() }
+                    if vm.slideIndex == 0 && vm.phase == .slide && vm.totalElapsedSeconds == 0 {
+                        vm.start()
+                    } else {
+                        vm.resume()
+                    }
                 } label: {
-                    Label(vm.slideIndex == 0 ? L("rehearsal.start") : L("rehearsal.resume"),
+                    Label(vm.totalElapsedSeconds == 0 ? L("rehearsal.start") : L("rehearsal.resume"),
                           systemImage: "play.fill")
-                        .font(.headline).padding(.horizontal, 20).padding(.vertical, 10)
-                        .background(Color.green).foregroundStyle(.white).cornerRadius(24)
+                        .font(.headline).padding(.horizontal, 18).padding(.vertical, 10)
+                        .background(Color.green).foregroundStyle(.white).cornerRadius(10)
                 }
             } else {
                 Button { vm.pause() } label: {
                     Label(L("rehearsal.pause"), systemImage: "pause.fill")
-                        .font(.headline).padding(.horizontal, 20).padding(.vertical, 10)
-                        .background(Color.orange).foregroundStyle(.white).cornerRadius(24)
+                        .font(.headline).padding(.horizontal, 18).padding(.vertical, 10)
+                        .background(Color.orange).foregroundStyle(.white).cornerRadius(10)
                 }
             }
 
@@ -158,15 +210,63 @@ struct RehearsalView: View {
         .shadow(color: .black.opacity(0.08), radius: 8, y: -2)
     }
 
+    // MARK: Complete Summary View
     private var completeView: some View {
-        VStack(spacing: 20) {
-            Spacer()
-            Image(systemName: "star.fill").font(.system(size: 60)).foregroundStyle(.yellow)
-            Text(L("rehearsal.complete")).font(.title).bold()
-            Button(L("study.restart")) { vm.restart() }
-                .buttonStyle(.borderedProminent).controlSize(.large)
-            Spacer()
+        ScrollView {
+            VStack(spacing: 24) {
+                VStack(spacing: 8) {
+                    Image(systemName: "trophy.fill")
+                        .font(.system(size: 52))
+                        .foregroundStyle(.yellow)
+                    Text(L("rehearsal.summary_title"))
+                        .font(.title2).bold()
+                    HStack(spacing: 6) {
+                        Text(L("rehearsal.total_elapsed") + ":")
+                            .foregroundStyle(.secondary)
+                        Text(vm.formattedTotalElapsed)
+                            .font(.title3.bold())
+                            .foregroundStyle(Color.accentColor)
+                    }
+                }
+                .padding(.top, 20)
+
+                // Slide-by-slide duration list
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(L("deck.slide_notes"))
+                        .font(.headline)
+                        .padding(.horizontal)
+
+                    ForEach(0..<vm.totalSlides, id: \.self) { idx in
+                        HStack {
+                            Text("Slide \(idx + 1)")
+                                .font(.subheadline.bold())
+                            Spacer()
+                            HStack(spacing: 4) {
+                                Image(systemName: "clock")
+                                Text(vm.formattedSlideTime(for: idx))
+                            }
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        }
+                        .padding()
+                        .background(StudyTheme.card)
+                        .cornerRadius(12)
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(StudyTheme.border, lineWidth: 1))
+                        .padding(.horizontal)
+                    }
+                }
+
+                Button(L("study.restart")) {
+                    withAnimation {
+                        vm.restart()
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .padding(.bottom, 30)
+            }
         }
+        .background(StudyTheme.background.ignoresSafeArea())
     }
 
     private var scoringProgressOverlay: some View {
@@ -189,9 +289,9 @@ struct RehearsalView: View {
                 Button(L("button.cancel")) { vm.cancelScoring() }
                     .buttonStyle(.bordered).tint(.white)
             }
-            .padding(32)
+            .padding(28)
             .background(.ultraThinMaterial)
-            .cornerRadius(20)
+            .cornerRadius(12)
         }
     }
 

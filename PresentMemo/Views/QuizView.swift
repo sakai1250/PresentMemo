@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 struct QuizView: View {
     @EnvironmentObject var deckVM: DeckViewModel
@@ -10,11 +13,18 @@ struct QuizView: View {
 
     var body: some View {
         Group {
-            if vm.isComplete { resultView }
-            else if let q = vm.current { questionView(q) }
-            else { ProgressView() }
+            if vm.isComplete {
+                resultView
+            } else if let q = vm.current {
+                questionView(q)
+            } else {
+                ProgressView()
+            }
         }
         .navigationTitle(L("quiz.title"))
+        .onAppear {
+            vm.deckVM = deckVM
+        }
     }
 
     private func questionView(_ q: QuizQuestion) -> some View {
@@ -29,8 +39,12 @@ struct QuizView: View {
                 .multilineTextAlignment(.center)
                 .padding(24)
                 .frame(maxWidth: .infinity)
-                .background(Color.accentColor.opacity(0.1))
-                .cornerRadius(16)
+                .background(Color.accentColor.opacity(0.08))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 11)
+                        .stroke(Color.accentColor.opacity(0.2), lineWidth: 0.5)
+                )
+                .cornerRadius(11)
                 .padding(.horizontal)
 
             // Choices
@@ -39,7 +53,9 @@ struct QuizView: View {
                     ChoiceButton(
                         text: q.choices[i],
                         state: choiceState(i, q),
-                        action: { vm.select(i) }
+                        action: {
+                            handleAnswer(index: i, question: q)
+                        }
                     )
                     .disabled(vm.revealed)
                 }
@@ -64,6 +80,17 @@ struct QuizView: View {
         }
     }
 
+    private func handleAnswer(index: Int, question: QuizQuestion) {
+        vm.select(index)
+        #if canImport(UIKit)
+        if index == question.correctIndex {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        } else {
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
+        }
+        #endif
+    }
+
     private func choiceState(_ i: Int, _ q: QuizQuestion) -> ChoiceButton.State {
         guard vm.revealed else { return .normal }
         if i == q.correctIndex { return .correct }
@@ -73,13 +100,50 @@ struct QuizView: View {
 
     private var resultView: some View {
         VStack(spacing: 24) {
-            Image(systemName: "trophy.fill").font(.system(size: 60)).foregroundStyle(.yellow)
+            Image(systemName: vm.wrongQuestions.isEmpty ? "trophy.fill" : "chart.bar.doc.horizontal.fill")
+                .font(.system(size: 60))
+                .foregroundStyle(vm.wrongQuestions.isEmpty ? .yellow : .accentColor)
+
             Text(L("quiz.complete")).font(.title).bold()
+
             Text(String(format: L("quiz.score"), vm.score, vm.questions.count))
-                .font(.title3)
-            Button(L("quiz.restart")) { vm.restart() }
-                .buttonStyle(.borderedProminent).controlSize(.large)
+                .font(.title2).bold()
+
+            if vm.wrongQuestions.isEmpty {
+                Text(L("quiz.perfect"))
+                    .font(.headline)
+                    .foregroundStyle(.green)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 6)
+                    .background(Color.green.opacity(0.12))
+                    .cornerRadius(8)
+            } else {
+                Text(String(format: L("quiz.wrong_count"), vm.wrongQuestions.count))
+                    .font(.subheadline)
+                    .foregroundStyle(.red)
+
+                Button {
+                    withAnimation {
+                        vm.restartWrongOnly()
+                    }
+                } label: {
+                    Label(String(format: L("quiz.revenge"), vm.wrongQuestions.count), systemImage: "arrow.clockwise")
+                        .bold()
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.orange)
+                .controlSize(.large)
+            }
+
+            Button(L("quiz.restart")) {
+                withAnimation {
+                    vm.restart()
+                }
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
         }
+        .padding()
     }
 }
 
@@ -89,27 +153,30 @@ struct ChoiceButton: View {
 
     var bg: Color {
         switch state {
-        case .normal:  return Color.secondary.opacity(0.12)
-        case .correct: return .green.opacity(0.2)
-        case .wrong:   return .red.opacity(0.2)
+        case .normal:  return Color(uiColor: .secondarySystemBackground)
+        case .correct: return Color.green.opacity(0.15)
+        case .wrong:   return Color.red.opacity(0.15)
         }
     }
     var border: Color {
         switch state {
-        case .normal:  return .clear
+        case .normal:  return Color(uiColor: .separator).opacity(0.4)
         case .correct: return .green
         case .wrong:   return .red
         }
     }
     var body: some View {
         Button(action: action) {
-            Text(text).font(.subheadline).multilineTextAlignment(.leading)
+            Text(text)
+                .font(.body.weight(.medium))
+                .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding()
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
                 .background(bg)
-                .cornerRadius(12)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(border, lineWidth: 2))
+                .overlay(RoundedRectangle(cornerRadius: 11).stroke(border, lineWidth: state == .normal ? 0.5 : 1.5))
+                .cornerRadius(11)
         }
-        .foregroundStyle(.primary)
+        .buttonStyle(.plain)
     }
 }

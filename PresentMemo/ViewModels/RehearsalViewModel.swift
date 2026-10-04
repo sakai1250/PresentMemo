@@ -12,6 +12,10 @@ class RehearsalViewModel: ObservableObject {
     @Published var running  = false
     @Published var complete = false
 
+    // Timing
+    @Published var totalElapsedSeconds: Int = 0
+    @Published var slideSeconds: [Int: Int] = [:]
+
     // Scoring mode
     @Published var scoringMode = false
     @Published var scoringInProgress = false
@@ -23,7 +27,8 @@ class RehearsalViewModel: ObservableObject {
     var keywordDelay: Double = 5.0
 
     let deck: Deck
-    private var timer: Timer?
+    private var phaseTimer: Timer?
+    private var secondTimer: Timer?
     private var scoringTask: Task<Void, Never>?
 
     init(deck: Deck) { self.deck = deck }
@@ -60,22 +65,67 @@ class RehearsalViewModel: ObservableObject {
         }.map { $0.trimmingCharacters(in: .punctuationCharacters) }
     }
 
-    func start() { running = true; phase = .slide; scheduleTimer() }
-    func pause() { running = false; timer?.invalidate() }
-    func resume() { running = true; scheduleTimer() }
+    var formattedTotalElapsed: String {
+        formatTime(totalElapsedSeconds)
+    }
 
-    private func scheduleTimer() {
-        timer?.invalidate()
+    func formattedSlideTime(for index: Int) -> String {
+        formatTime(slideSeconds[index] ?? 0)
+    }
+
+    private func formatTime(_ seconds: Int) -> String {
+        let mins = seconds / 60
+        let secs = seconds % 60
+        return String(format: "%02d:%02d", mins, secs)
+    }
+
+    func start() {
+        running = true
+        phase = .slide
+        schedulePhaseTimer()
+        startSecondTimer()
+    }
+
+    func pause() {
+        running = false
+        phaseTimer?.invalidate()
+        secondTimer?.invalidate()
+    }
+
+    func resume() {
+        running = true
+        schedulePhaseTimer()
+        startSecondTimer()
+    }
+
+    func finishRehearsal() {
+        running = false
+        complete = true
+        phaseTimer?.invalidate()
+        secondTimer?.invalidate()
+    }
+
+    private func startSecondTimer() {
+        secondTimer?.invalidate()
+        secondTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+            guard let self, self.running else { return }
+            self.totalElapsedSeconds += 1
+            self.slideSeconds[self.slideIndex, default: 0] += 1
+        }
+    }
+
+    private func schedulePhaseTimer() {
+        phaseTimer?.invalidate()
         let delay = phase == .slide ? slideDelay : (phase == .keywords ? keywordDelay : 0)
         guard delay > 0 else { return }
-        timer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
+        phaseTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
             self?.advancePhase()
         }
     }
 
     private func advancePhase() {
         switch phase {
-        case .slide:    phase = .keywords; scheduleTimer()
+        case .slide:    phase = .keywords; schedulePhaseTimer()
         case .keywords: phase = .fullText
         case .fullText: break
         }
@@ -83,19 +133,31 @@ class RehearsalViewModel: ObservableObject {
 
     func nextSlide() {
         if slideIndex < totalSlides - 1 {
-            slideIndex += 1; phase = .slide
-            if running { scheduleTimer() }
-        } else { complete = true; running = false }
+            slideIndex += 1
+            phase = .slide
+            if running { schedulePhaseTimer() }
+        } else {
+            finishRehearsal()
+        }
     }
 
     func prevSlide() {
         if slideIndex > 0 {
-            slideIndex -= 1; phase = .slide
-            if running { scheduleTimer() }
+            slideIndex -= 1
+            phase = .slide
+            if running { schedulePhaseTimer() }
         }
     }
 
-    func restart() { slideIndex = 0; phase = .slide; complete = false; timer?.invalidate() }
+    func restart() {
+        slideIndex = 0
+        phase = .slide
+        complete = false
+        totalElapsedSeconds = 0
+        slideSeconds = [:]
+        phaseTimer?.invalidate()
+        secondTimer?.invalidate()
+    }
 
     // MARK: - Scoring
 
@@ -203,7 +265,8 @@ class RehearsalViewModel: ObservableObject {
     }
 
     deinit {
-        timer?.invalidate()
+        phaseTimer?.invalidate()
+        secondTimer?.invalidate()
         scoringTask?.cancel()
     }
 }

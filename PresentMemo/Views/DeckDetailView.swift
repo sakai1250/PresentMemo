@@ -12,12 +12,17 @@ struct DeckDetailView: View {
     @State private var showCardCSVImporter = false
     @State private var cardImportMessage: String?
     @State private var showCardImportAlert = false
+    @State private var showDatePicker = false
+    @State private var showBatchSlideNotes = false
 
     var currentDeck: Deck { deckVM.decks.first { $0.id == deck.id } ?? deck }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
+                // Presentation Target Date Banner
+                targetDateBanner
+
                 // Progress header
                 VStack(spacing: 8) {
                     ProgressRing(progress: currentDeck.progressRatio, size: 80)
@@ -28,10 +33,10 @@ struct DeckDetailView: View {
                 .frame(maxWidth: .infinity)
                 .background(StudyTheme.card)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(StudyTheme.border, lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 11)
+                        .stroke(StudyTheme.border, lineWidth: 0.5)
                 )
-                .cornerRadius(16)
+                .cornerRadius(11)
                 .padding(.horizontal)
 
                 // Action buttons
@@ -51,7 +56,7 @@ struct DeckDetailView: View {
                     } label: {
                         ActionButton(title: L("deck.listen"), icon: "speaker.wave.2", color: .teal)
                     }
-                    if !currentDeck.slideNotes.isEmpty {
+                    if !currentDeck.slideNotes.isEmpty || !currentDeck.slideTexts.isEmpty {
                         NavigationLink {
                             RehearsalView(deck: currentDeck)
                         } label: {
@@ -61,23 +66,8 @@ struct DeckDetailView: View {
                 }
                 .padding(.horizontal)
 
-                // Slide notes list
-                if !currentDeck.slideNotes.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(L("deck.slide_notes"))
-                            .font(.headline).padding(.horizontal)
-
-                        ForEach(Array(currentDeck.slideNotes.enumerated()), id: \.offset) { index, note in
-                            SlideNoteRow(
-                                index: index,
-                                note: note,
-                                imageData: index < currentDeck.slideImageData.count ? currentDeck.slideImageData[index] : nil,
-                                onEdit: { editingNoteIndex = index }
-                            )
-                            .padding(.horizontal)
-                        }
-                    }
-                }
+                // Slide notes section
+                slideNotesSection
 
                 // Cards list
                 VStack(alignment: .leading, spacing: 8) {
@@ -106,6 +96,7 @@ struct DeckDetailView: View {
                         }
                     }
                     .padding(.horizontal)
+
                     if currentDeck.cards.isEmpty {
                         Text(L("deck.empty_cards"))
                             .font(.subheadline)
@@ -158,6 +149,28 @@ struct DeckDetailView: View {
                     updated.example = example
                     deckVM.updateCard(updated, inDeck: currentDeck.id)
                 }
+            }
+        }
+        .sheet(isPresented: $showDatePicker) {
+            TargetDatePickerSheet(
+                currentDate: currentDeck.targetPresentationDate,
+                onSave: { newDate in
+                    var updated = currentDeck
+                    updated.targetPresentationDate = newDate
+                    updated.updatedAt = Date()
+                    deckVM.update(updated)
+                }
+            )
+        }
+        .sheet(isPresented: $showBatchSlideNotes) {
+            BatchSlideNotesSheet(
+                currentNotes: currentDeck.slideNotes,
+                totalSlides: max(currentDeck.slideNotes.count, currentDeck.slideTexts.count)
+            ) { newNotes in
+                var updated = currentDeck
+                updated.slideNotes = newNotes
+                updated.updatedAt = Date()
+                deckVM.update(updated)
             }
         }
         .alert(
@@ -215,6 +228,83 @@ struct DeckDetailView: View {
         }
     }
 
+    // MARK: - Subviews
+
+    private var targetDateBanner: some View {
+        Button {
+            showDatePicker = true
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "calendar.badge.clock")
+                    .font(.title3)
+                    .foregroundStyle(Color.accentColor)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    if let countdown = currentDeck.presentationCountdownText {
+                        Text(countdown)
+                            .font(.subheadline.bold())
+                            .foregroundStyle(.primary)
+
+                        if let target = currentDeck.targetPresentationDate {
+                            let formatted = DateFormatter.localizedString(from: target, dateStyle: .medium, timeStyle: .none)
+                            Text(String(format: L("deck.target_date_banner"), formatted))
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    } else {
+                        Text(L("deck.set_target_date"))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(StudyTheme.card)
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(StudyTheme.border, lineWidth: 1))
+            .cornerRadius(12)
+            .padding(.horizontal)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var slideNotesSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(L("deck.slide_notes"))
+                    .font(.headline)
+                Spacer()
+                Button {
+                    showBatchSlideNotes = true
+                } label: {
+                    Label(L("deck.batch_slide_notes"), systemImage: "doc.text.badge.plus")
+                        .font(.caption.bold())
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
+            .padding(.horizontal)
+
+            if !currentDeck.slideNotes.isEmpty {
+                ForEach(Array(currentDeck.slideNotes.enumerated()), id: \.offset) { index, note in
+                    SlideNoteRow(
+                        index: index,
+                        note: note,
+                        imageData: index < currentDeck.slideImageData.count ? currentDeck.slideImageData[index] : nil,
+                        onEdit: { editingNoteIndex = index }
+                    )
+                    .padding(.horizontal)
+                }
+            }
+        }
+    }
+
     private func handleCardCSVImport(_ result: Result<[URL], Error>) {
         guard case .success(let urls) = result, let url = urls.first else { return }
         guard url.startAccessingSecurityScopedResource() else { return }
@@ -229,6 +319,55 @@ struct DeckDetailView: View {
             cardImportMessage = String(format: L("csv.imported_cards"), cards.count)
         }
         showCardImportAlert = true
+    }
+}
+
+// MARK: - Target Date Picker Sheet
+private struct TargetDatePickerSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let currentDate: Date?
+    let onSave: (Date?) -> Void
+
+    @State private var hasDate: Bool
+    @State private var selectedDate: Date
+
+    init(currentDate: Date?, onSave: @escaping (Date?) -> Void) {
+        self.currentDate = currentDate
+        self.onSave = onSave
+        _hasDate = State(initialValue: currentDate != nil)
+        _selectedDate = State(initialValue: currentDate ?? (Calendar.current.date(byAdding: .day, value: 7, to: Date()) ?? Date()))
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Toggle(L("deck.set_target_date"), isOn: $hasDate)
+
+                if hasDate {
+                    DatePicker(
+                        L("deck.target_date"),
+                        selection: $selectedDate,
+                        in: Date()...,
+                        displayedComponents: [.date]
+                    )
+                    .datePickerStyle(.graphical)
+                }
+            }
+            .navigationTitle(L("deck.edit_target_date"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L("button.cancel")) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L("button.save")) {
+                        onSave(hasDate ? selectedDate : nil)
+                        dismiss()
+                    }
+                    .bold()
+                }
+            }
+        }
     }
 }
 
@@ -341,8 +480,13 @@ struct ActionButton: View {
             Image(systemName: icon).font(.title2).foregroundStyle(color)
             Text(title).font(.caption).bold().foregroundStyle(.primary)
         }
-        .frame(maxWidth: .infinity).padding(.vertical, 14)
-        .background(StudyTheme.accentSoft).cornerRadius(14)
+        .frame(maxWidth: .infinity).padding(.vertical, 12)
+        .background(Color(uiColor: .secondarySystemBackground))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(StudyTheme.border, lineWidth: 0.5)
+        )
+        .cornerRadius(10)
     }
 }
 

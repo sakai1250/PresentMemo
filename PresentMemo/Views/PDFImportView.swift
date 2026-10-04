@@ -139,18 +139,13 @@ struct PDFImportView: View {
                         Spacer()
                         if KeywordMLPService.shared.hasTrainedModel {
                             Text(String(format: "%.0f%%", item.score * 100))
-                                .font(.caption2.monospacedDigit())
-                                .foregroundStyle(.white)
+                                .font(.caption2.monospacedDigit().bold())
+                                .foregroundStyle(Color.accentColor)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
                                 .background(
-                                    Capsule().fill(
-                                        LinearGradient(
-                                            colors: [.cyan, .blue],
-                                            startPoint: .leading,
-                                            endPoint: .trailing
-                                        )
-                                    )
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .fill(Color.accentColor.opacity(0.12))
                                 )
                         }
                     }

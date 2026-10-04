@@ -6,6 +6,7 @@ enum AppMode: String, Codable, CaseIterable {
     case csvImport = "csvImport"
     case pdfAnalysis = "pdfAnalysis"
     case powerPoint = "powerPoint"
+    case scriptPaste = "scriptPaste"
 
     var localizedName: String {
         switch self {
@@ -14,6 +15,7 @@ enum AppMode: String, Codable, CaseIterable {
         case .csvImport: return NSLocalizedString("mode.csv", comment: "")
         case .pdfAnalysis: return NSLocalizedString("mode.pdf", comment: "")
         case .powerPoint: return NSLocalizedString("mode.pptx", comment: "")
+        case .scriptPaste: return NSLocalizedString("mode.script", comment: "")
         }
     }
 
@@ -24,6 +26,7 @@ enum AppMode: String, Codable, CaseIterable {
         case .csvImport: return "tablecells"
         case .pdfAnalysis: return "doc.text.magnifyingglass"
         case .powerPoint: return "rectangle.on.rectangle.angled.fill"
+        case .scriptPaste: return "doc.text.badge.plus"
         }
     }
 
@@ -34,6 +37,7 @@ enum AppMode: String, Codable, CaseIterable {
         case .csvImport: return "indigo"
         case .pdfAnalysis: return "red"
         case .powerPoint: return "orange"
+        case .scriptPaste: return "purple"
         }
     }
 }

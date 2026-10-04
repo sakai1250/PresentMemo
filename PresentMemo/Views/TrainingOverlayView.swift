@@ -64,13 +64,7 @@ struct TrainingOverlayView: View {
                     // ブレインアイコン
                     Image(systemName: "brain")
                         .font(.system(size: 36, weight: .medium))
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [.cyan, .blue, .purple],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
+                        .foregroundStyle(Color.cyan)
                         .scaleEffect(pulseScale)
                 }
 
@@ -92,23 +86,17 @@ struct TrainingOverlayView: View {
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
                             // 背景
-                            RoundedRectangle(cornerRadius: 6)
+                            RoundedRectangle(cornerRadius: 4)
                                 .fill(Color.white.opacity(0.15))
 
                             // 進捗
-                            RoundedRectangle(cornerRadius: 6)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [.cyan, .blue, .purple],
-                                        startPoint: .leading,
-                                        endPoint: .trailing
-                                    )
-                                )
+                            RoundedRectangle(cornerRadius: 4)
+                                .fill(Color.cyan)
                                 .frame(width: max(0, geo.size.width * CGFloat(progress)))
                                 .animation(.easeInOut(duration: 0.15), value: progress)
                         }
                     }
-                    .frame(height: 8)
+                    .frame(height: 6)
                     .frame(maxWidth: 220)
 
                     Text("\(Int(progress * 100))%")
@@ -121,11 +109,11 @@ struct TrainingOverlayView: View {
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.white.opacity(0.4))
             }
-            .padding(40)
+            .padding(32)
             .background(
-                RoundedRectangle(cornerRadius: 24)
+                RoundedRectangle(cornerRadius: 14)
                     .fill(.ultraThinMaterial)
-                    .shadow(color: .black.opacity(0.3), radius: 20, y: 10)
+                    .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
             )
         }
         .onAppear {

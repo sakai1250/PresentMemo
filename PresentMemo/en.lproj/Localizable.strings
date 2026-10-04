@@ -256,3 +256,58 @@
 "label.example" = "Example";
 "create.deck.title" = "New Deck";
 "create.deck.name" = "Deck Name";
+
+/* Script Import & UX Improvements */
+"mode.script" = "Script / Speech Paste";
+"script.tab.extract_terms" = "Extract Terms";
+"script.tab.memorize_lines" = "Memorize Lines";
+"script.import_title" = "Speech Script / Lines";
+"script.paste_clipboard" = "Paste Clipboard";
+"script.clear" = "Clear";
+"script.placeholder" = "Paste your speech or presentation script here...\n\nExample:\nWelcome everyone. [1] Today I will cover three points. [2] First...";
+"script.stats" = "Characters: %d / Estimated Speech Time: ~%@";
+"script.status.empty" = "Please input script text";
+"script.status.no_terms" = "No valid terms extracted. Please try different text.";
+"script.created_deck" = "Created deck '%@' (%d cards)";
+"script.sample_definition" = "Context: %@";
+"script.sample_front" = "Slide %d / Paragraph %d";
+"script.create_button.terms" = "Create Terms Deck (%d cards)";
+"script.create_button.lines" = "Create Lines Deck (%d cards)";
+"deck.script.name" = "Script Memorization";
+
+/* Countdown */
+"deck.target_date" = "Target Date";
+"deck.set_target_date" = "Set Target Date";
+"deck.target_date_banner" = "Target: %@";
+"deck.edit_target_date" = "Change Target Date";
+"deck.countdown_days" = "%d days until presentation";
+"deck.countdown_today" = "🔥 Presentation Day!";
+"deck.countdown_past" = "Presentation Completed";
+
+/* Rehearsal Improvements */
+"deck.slide_origin" = "View Slide %d";
+"deck.batch_slide_notes" = "Batch Slide Notes";
+"batch_notes.title" = "Batch Slide Notes Import";
+"batch_notes.instruction" = "Paste your script to automatically split and assign to slide notes.";
+"batch_notes.hint" = "Tip: [1], Slide 2, or blank line paragraphs are recognized automatically.";
+"batch_notes.apply" = "Apply to Slide Notes";
+"batch_notes.preview" = "Slide Preview (%d slides)";
+"batch_notes.slide_label" = "Slide %d";
+
+/* Quiz & Study */
+"quiz.revenge" = "Retry Wrong Questions Only (%d)";
+"quiz.wrong_count" = "Incorrect: %d";
+"quiz.perfect" = "Perfect Score!";
+"study.know" = "Know";
+"study.dontknow" = "Review";
+"study.swipe_hint" = "Swipe Right: Know / Swipe Left: Review";
+
+/* Listening */
+"listening.speed" = "Speed";
+"listening.background_hint" = "Playback continues when screen is locked";
+
+/* Rehearsal Summary */
+"rehearsal.total_elapsed" = "Total Time";
+"rehearsal.slide_time" = "Time Spent";
+"rehearsal.summary_title" = "Rehearsal Summary";
+"rehearsal.finish" = "Finish Rehearsal";

@@ -6,6 +6,7 @@ struct ListeningModeView: View {
     @AppStorage("listening.playbackMode") private var playbackModeRawValue: Int = ListeningPlaybackMode.termThenDefinition.rawValue
     @AppStorage("listening.loopEnabled") private var loopEnabled: Bool = false
     @AppStorage("listening.intervalSeconds") private var intervalSeconds: Double = 1.0
+    @AppStorage("listening.speedRate") private var speedRate: Double = 1.0
 
     init(deck: Deck) {
         _vm = StateObject(wrappedValue: ListeningModeViewModel(deck: deck))
@@ -19,7 +20,8 @@ struct ListeningModeView: View {
                     .foregroundStyle(.secondary)
                 Spacer()
             } else {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 14) {
+                    // Playback mode
                     Picker(L("listening.mode"), selection: Binding(
                         get: { ListeningPlaybackMode(rawValue: playbackModeRawValue) ?? .termThenDefinition },
                         set: { value in
@@ -33,6 +35,26 @@ struct ListeningModeView: View {
                     }
                     .pickerStyle(.segmented)
 
+                    // Speed rate selector
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(L("listening.speed"))
+                            .font(.caption).bold().foregroundStyle(.secondary)
+                        Picker("", selection: Binding(
+                            get: { speedRate },
+                            set: { value in
+                                speedRate = value
+                                vm.speedRate = value
+                            }
+                        )) {
+                            Text("0.8x").tag(0.8)
+                            Text("1.0x").tag(1.0)
+                            Text("1.2x").tag(1.2)
+                            Text("1.5x").tag(1.5)
+                        }
+                        .pickerStyle(.segmented)
+                    }
+
+                    // Loop toggle
                     Toggle(L("listening.loop"), isOn: Binding(
                         get: { loopEnabled },
                         set: { value in
@@ -41,6 +63,7 @@ struct ListeningModeView: View {
                         }
                     ))
 
+                    // Interval slider
                     HStack {
                         Text(L("listening.interval"))
                         Spacer()
@@ -54,7 +77,19 @@ struct ListeningModeView: View {
                             vm.intervalSeconds = value
                         }
                     ), in: 0...5, step: 0.5)
+
+                    // Background playback hint
+                    HStack(spacing: 4) {
+                        Image(systemName: "headphones")
+                        Text(L("listening.background_hint"))
+                    }
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
                 }
+                .padding()
+                .background(StudyTheme.card)
+                .overlay(RoundedRectangle(cornerRadius: 11).stroke(StudyTheme.border, lineWidth: 0.5))
+                .cornerRadius(11)
                 .padding(.horizontal)
 
                 Text("\(vm.currentIndex + 1) / \(vm.cards.count)")
@@ -78,7 +113,7 @@ struct ListeningModeView: View {
                 .cornerRadius(12)
                 .padding(.horizontal)
 
-                HStack(spacing: 24) {
+                HStack(spacing: 32) {
                     Button { vm.previous() } label: {
                         Image(systemName: "backward.fill")
                             .font(.title2)
@@ -88,7 +123,8 @@ struct ListeningModeView: View {
                         vm.isPlaying ? vm.pause() : vm.play()
                     } label: {
                         Image(systemName: vm.isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                            .font(.system(size: 52))
+                            .font(.system(size: 56))
+                            .foregroundStyle(Color.accentColor)
                     }
 
                     Button { vm.next() } label: {
@@ -100,12 +136,15 @@ struct ListeningModeView: View {
             Spacer()
         }
         .padding(.top)
+        .background(StudyTheme.background.ignoresSafeArea())
         .navigationTitle(L("listening.title"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             vm.playbackMode = ListeningPlaybackMode(rawValue: playbackModeRawValue) ?? .termThenDefinition
             vm.loopEnabled = loopEnabled
             vm.intervalSeconds = intervalSeconds
+            vm.speedRate = speedRate
+            vm.setupAudioSession()
         }
         .onDisappear { vm.stop() }
     }
@@ -130,6 +169,7 @@ final class ListeningModeViewModel: NSObject, ObservableObject, AVSpeechSynthesi
     var playbackMode: ListeningPlaybackMode = .termThenDefinition
     var loopEnabled: Bool = false
     var intervalSeconds: Double = 1.0
+    var speedRate: Double = 1.0
 
     let cards: [Flashcard]
     private let synthesizer = AVSpeechSynthesizer()
@@ -150,8 +190,18 @@ final class ListeningModeViewModel: NSObject, ObservableObject, AVSpeechSynthesi
         synthesizer.delegate = self
     }
 
+    func setupAudioSession() {
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+            try AVAudioSession.sharedInstance().setActive(true)
+        } catch {
+            print("Failed to configure AVAudioSession: \(error)")
+        }
+    }
+
     func play() {
         guard !cards.isEmpty else { return }
+        setupAudioSession()
         if synthesizer.isPaused {
             synthesizer.continueSpeaking()
             isPlaying = true
@@ -225,7 +275,10 @@ final class ListeningModeViewModel: NSObject, ObservableObject, AVSpeechSynthesi
         for text in segments {
             let utterance = AVSpeechUtterance(string: text)
             utterance.voice = AVSpeechSynthesisVoice(language: preferredLanguage(for: text))
-            utterance.rate = 0.46
+            // Standard rate is around 0.48; scale with speedRate
+            let baseRate: Float = 0.48
+            let calculatedRate = Float(Double(baseRate) * speedRate)
+            utterance.rate = min(max(calculatedRate, AVSpeechUtteranceMinimumSpeechRate), AVSpeechUtteranceMaximumSpeechRate)
             utterance.pitchMultiplier = 1.0
             synthesizer.speak(utterance)
         }

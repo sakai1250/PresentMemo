@@ -11,6 +11,7 @@ struct Deck: Identifiable, Codable {
     var createdAt: Date
     var updatedAt: Date
     var notificationIntervalHours: Int  // 0 = disabled
+    var targetPresentationDate: Date?   // optional presentation target date
 
     init(id: UUID = UUID(),
          name: String,
@@ -19,7 +20,8 @@ struct Deck: Identifiable, Codable {
          slideTexts: [String] = [],
          slideNotes: [String] = [],
          slideImageData: [Data] = [],
-         notificationIntervalHours: Int = 24) {
+         notificationIntervalHours: Int = 24,
+         targetPresentationDate: Date? = nil) {
         self.id = id
         self.name = name
         self.mode = mode
@@ -30,6 +32,7 @@ struct Deck: Identifiable, Codable {
         self.createdAt = Date()
         self.updatedAt = Date()
         self.notificationIntervalHours = notificationIntervalHours
+        self.targetPresentationDate = targetPresentationDate
     }
 
     enum CodingKeys: String, CodingKey {
@@ -43,6 +46,7 @@ struct Deck: Identifiable, Codable {
         case createdAt
         case updatedAt
         case notificationIntervalHours
+        case targetPresentationDate
     }
 
     init(from decoder: Decoder) throws {
@@ -57,6 +61,7 @@ struct Deck: Identifiable, Codable {
         createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
         updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date()
         notificationIntervalHours = try c.decodeIfPresent(Int.self, forKey: .notificationIntervalHours) ?? 24
+        targetPresentationDate = try c.decodeIfPresent(Date.self, forKey: .targetPresentationDate)
     }
 
     var masteredCount: Int { cards.filter { $0.mastery == 5 }.count }
@@ -65,5 +70,24 @@ struct Deck: Identifiable, Codable {
         guard !cards.isEmpty else { return 0 }
         let total = cards.reduce(0) { $0 + $1.mastery }
         return Double(total) / Double(cards.count * 5)
+    }
+
+    var daysUntilPresentation: Int? {
+        guard let target = targetPresentationDate else { return nil }
+        let calendar = Calendar.current
+        let startOfToday = calendar.startOfDay(for: Date())
+        let startOfTarget = calendar.startOfDay(for: target)
+        return calendar.dateComponents([.day], from: startOfToday, to: startOfTarget).day
+    }
+
+    var presentationCountdownText: String? {
+        guard let days = daysUntilPresentation else { return nil }
+        if days > 0 {
+            return String(format: NSLocalizedString("deck.countdown_days", comment: ""), days)
+        } else if days == 0 {
+            return NSLocalizedString("deck.countdown_today", comment: "")
+        } else {
+            return NSLocalizedString("deck.countdown_past", comment: "")
+        }
     }
 }

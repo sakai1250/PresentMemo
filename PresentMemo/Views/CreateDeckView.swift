@@ -6,11 +6,22 @@ struct CreateDeckView: View {
     @EnvironmentObject var coachMark: CoachMarkManager
     @Environment(\.dismiss) private var dismiss
 
-    @State private var selectedMode: AppMode = .default
+    var initialMode: AppMode = .default
+
+    @State private var selectedMode: AppMode
     @State private var deckName = ""
     @State private var showPDF = false
+    @State private var showPPTX = false
+    @State private var showScript = false
     @State private var showCSVImporter = false
     @State private var importMessage: String?
+    @State private var hasTargetDate = false
+    @State private var targetDate = Calendar.current.date(byAdding: .day, value: 7, to: Date()) ?? Date()
+
+    init(initialMode: AppMode = .default) {
+        self.initialMode = initialMode
+        _selectedMode = State(initialValue: initialMode)
+    }
 
     var body: some View {
         NavigationStack {
@@ -18,12 +29,27 @@ struct CreateDeckView: View {
                 Section(header: Text(L("create.deck.name"))) {
                     TextField(L("deck.new_name"), text: $deckName)
                 }
+
+                Section(header: Text(L("deck.target_date"))) {
+                    Toggle(L("deck.set_target_date"), isOn: $hasTargetDate)
+                    if hasTargetDate {
+                        DatePicker(
+                            "",
+                            selection: $targetDate,
+                            in: Date()...,
+                            displayedComponents: [.date]
+                        )
+                        .datePickerStyle(.compact)
+                    }
+                }
+
                 Section(header: Text("Mode")) {
                     modeOptionRow(.default)
                     modeOptionRow(.manualInput)
-                    modeOptionRow(.csvImport)
-                    modeOptionRow(.pdfAnalysis)
+                    modeOptionRow(.scriptPaste)
                     modeOptionRow(.powerPoint)
+                    modeOptionRow(.pdfAnalysis)
+                    modeOptionRow(.csvImport)
                 }
             }
             .navigationTitle(L("create.deck.title"))
@@ -39,11 +65,20 @@ struct CreateDeckView: View {
             }
             .sheet(isPresented: $showPDF) {
                 PDFImportView(
-                    purpose: selectedMode == .powerPoint ? .slideRehearsal : .paperAnalysis,
+                    purpose: .paperAnalysis,
                     initialDeckName: deckName,
-                    onComplete: {
-                        dismiss()
-                    }
+                    onComplete: { dismiss() }
+                )
+            }
+            .sheet(isPresented: $showPPTX) {
+                PPTXImportView(
+                    onComplete: { dismiss() }
+                )
+            }
+            .sheet(isPresented: $showScript) {
+                ScriptImportView(
+                    initialDeckName: deckName,
+                    onComplete: { dismiss() }
                 )
             }
             .fileImporter(
@@ -65,13 +100,15 @@ struct CreateDeckView: View {
 
     private func create() {
         let trimmedName = deckName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let target = hasTargetDate ? targetDate : nil
 
         switch selectedMode {
         case .default:
             let deck = Deck(
                 name: trimmedName.isEmpty ? L("deck.default.name") : trimmedName,
                 mode: .default,
-                cards: DefaultVocabulary.cards
+                cards: DefaultVocabulary.cards,
+                targetPresentationDate: target
             )
             deckVM.add(deck)
             dismiss()
@@ -80,7 +117,8 @@ struct CreateDeckView: View {
             let deck = Deck(
                 name: trimmedName.isEmpty ? L("deck.manual.name") : trimmedName,
                 mode: .manualInput,
-                cards: []
+                cards: [],
+                targetPresentationDate: target
             )
             deckVM.add(deck)
             dismiss()
@@ -92,7 +130,10 @@ struct CreateDeckView: View {
             showPDF = true
 
         case .powerPoint:
-            showPDF = true
+            showPPTX = true
+
+        case .scriptPaste:
+            showScript = true
         }
     }
 
@@ -116,10 +157,12 @@ struct CreateDeckView: View {
         }
 
         let trimmedName = deckName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let target = hasTargetDate ? targetDate : nil
         let deck = Deck(
             name: trimmedName.isEmpty ? L("deck.csv.name") : trimmedName,
             mode: .csvImport,
-            cards: cards
+            cards: cards,
+            targetPresentationDate: target
         )
         deckVM.add(deck)
         dismiss()
@@ -156,6 +199,7 @@ struct CreateDeckView: View {
         case .csvImport: return .indigo
         case .pdfAnalysis: return .red
         case .powerPoint: return .orange
+        case .scriptPaste: return .purple
         }
     }
 }

@@ -256,3 +256,58 @@
 "label.example" = "例文";
 "create.deck.title" = "新しいデッキ";
 "create.deck.name" = "デッキ名";
+
+/* Script Import & UX Improvements */
+"mode.script" = "原稿・セリフコピペ";
+"script.tab.extract_terms" = "重要単語抽出";
+"script.tab.memorize_lines" = "セリフ暗記";
+"script.import_title" = "スピーチ原稿 / セリフ";
+"script.paste_clipboard" = "クリップボードから貼付";
+"script.clear" = "クリア";
+"script.placeholder" = "ここに発表の原稿やスピーチのセリフを貼り付けてください...\n\n例:\n本日は新機能についてご説明します。[1] 課題は3点あります。[2] 第一に...";
+"script.stats" = "文字数: %d文字 / 推定スピーチ時間: 約%@";
+"script.status.empty" = "原稿を入力してください";
+"script.status.no_terms" = "有効な単語が見つかりませんでした。別のテキストをお試しください。";
+"script.created_deck" = "「%@」デッキを作成しました（%d枚）";
+"script.sample_definition" = "原稿の文脈: %@";
+"script.sample_front" = "スライド %d / 段落 %d";
+"script.create_button.terms" = "重要単語デッキを生成 (%d枚)";
+"script.create_button.lines" = "セリフ暗記デッキを生成 (%d枚)";
+"deck.script.name" = "原稿暗記デッキ";
+
+/* Countdown */
+"deck.target_date" = "発表予定日";
+"deck.set_target_date" = "発表予定日を設定";
+"deck.target_date_banner" = "本番予定: %@";
+"deck.edit_target_date" = "発表日の変更";
+"deck.countdown_days" = "本番まで あと%d日";
+"deck.countdown_today" = "🔥 今日が本番です！";
+"deck.countdown_past" = "本番終了";
+
+/* Rehearsal Improvements */
+"deck.slide_origin" = "スライド %d を確認";
+"deck.batch_slide_notes" = "原稿一括流し込み";
+"batch_notes.title" = "スライド原稿の一括流し込み";
+"batch_notes.instruction" = "発表原稿を貼り付けると、スライドごとに自動分割して流し込みます。";
+"batch_notes.hint" = "ヒント: [1], Slide 2, スライド3 などの表記や、空行で自動判別されます。";
+"batch_notes.apply" = "スライドに反映する";
+"batch_notes.preview" = "スライド別プレビュー (%d枚)";
+"batch_notes.slide_label" = "スライド %d";
+
+/* Quiz & Study */
+"quiz.revenge" = "間違えた問題だけ再挑戦 (%d問)";
+"quiz.wrong_count" = "不正解: %d問";
+"quiz.perfect" = "パーフェクト！";
+"study.know" = "覚えた";
+"study.dontknow" = "復習";
+"study.swipe_hint" = "右スワイプ: 覚えた / 左スワイプ: 復習";
+
+/* Listening */
+"listening.speed" = "再生速度";
+"listening.background_hint" = "画面を閉じても再生が継続します";
+
+/* Rehearsal Summary */
+"rehearsal.total_elapsed" = "総経過時間";
+"rehearsal.slide_time" = "所要時間";
+"rehearsal.summary_title" = "リハーサル結果サマリー";
+"rehearsal.finish" = "リハーサルを終了する";

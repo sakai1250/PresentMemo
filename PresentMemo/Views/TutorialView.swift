@@ -155,7 +155,7 @@ struct CoachMarkOverlayView: View {
         Color.black.opacity(0.55)
             .overlay {
                 if let rect = targetRect {
-                    RoundedRectangle(cornerRadius: 14)
+                    RoundedRectangle(cornerRadius: 10)
                         .frame(width: rect.width + 16, height: rect.height + 16)
                         .position(x: rect.midX, y: rect.midY)
                         .blendMode(.destinationOut)
@@ -184,10 +184,11 @@ struct CoachMarkOverlayView: View {
             }
             .padding(.top, 4)
         }
-        .padding(20)
+        .padding(18)
         .background(.regularMaterial)
-        .cornerRadius(16)
-        .shadow(color: .black.opacity(0.2), radius: 12, y: 4)
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.2), lineWidth: 0.5))
+        .cornerRadius(12)
+        .shadow(color: .black.opacity(0.15), radius: 8, y: 3)
         .padding(.horizontal, 24)
         .allowsHitTesting(true)
 
