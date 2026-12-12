@@ -168,7 +168,7 @@ struct CardStudyView: View {
             Spacer()
 
             // Rating buttons
-            HStack(spacing: 20) {
+            HStack(spacing: 16) {
                 Button {
                     #if canImport(UIKit)
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -176,12 +176,20 @@ struct CardStudyView: View {
                     withAnimation { vm.rate(knew: false) }
                 } label: {
                     Label(L("study.dontknow"), systemImage: "xmark.circle.fill")
-                        .frame(maxWidth: .infinity).padding()
-                        .background(Color.red.opacity(0.12))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.red.opacity(0.3), lineWidth: 0.5))
-                        .cornerRadius(10)
-                        .foregroundStyle(.red)
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 15)
+                        .background(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .fill(AppCleanColor.berry.opacity(0.14))
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .stroke(AppCleanColor.berry.opacity(0.4), lineWidth: 1.5)
+                        )
+                        .foregroundStyle(AppCleanColor.berry)
                 }
+                .buttonStyle(PopPressButtonStyle())
 
                 Button {
                     #if canImport(UIKit)
@@ -190,12 +198,17 @@ struct CardStudyView: View {
                     withAnimation { vm.rate(knew: true) }
                 } label: {
                     Label(L("study.know"), systemImage: "checkmark.circle.fill")
-                        .frame(maxWidth: .infinity).padding()
-                        .background(Color.green.opacity(0.12))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.green.opacity(0.3), lineWidth: 0.5))
-                        .cornerRadius(10)
-                        .foregroundStyle(.green)
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 15)
+                        .background(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .fill(AppCleanColor.mint)
+                                .shadow(color: AppCleanColor.mint.opacity(0.32), radius: 8, y: 4)
+                        )
+                        .foregroundStyle(.white)
                 }
+                .buttonStyle(PopPressButtonStyle())
             }
             .padding(.horizontal)
 

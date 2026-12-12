@@ -43,18 +43,11 @@ fastlane/test_output
 GoogleService-Info.plist
 secrets.xcconfig
 
-# Build logs
-build_log.txt
-
-# Scripts (generated/utility)
-add_files_to_xcode.rb
-add_new_files.rb
-
 # Playground
 timeline.xctimeline
 playground.xcworkspace
 
+# Large assets & scripts
 PresentMemo/Models/MLModels/*
 PresentMemo/llama.xcframework
 scripts/*
-build_log.txt

@@ -70,13 +70,13 @@ final class UserStatsManager: ObservableObject {
 
     var levelTitle: String {
         switch level {
-        case 1: return "ビギナースピーカー 🌱"
-        case 2: return "見習いトークマスター 🎤"
-        case 3: return "表現力の冒険者 🚀"
-        case 4: return "聴衆を惹きつける語り手 ✨"
-        case 5: return "スピーチの達人 🏆"
-        case 6...8: return "熱狂のプレゼンター 🔥"
-        default: return "TED級レジェンド 👑"
+        case 1: return "ビギナー"
+        case 2: return "ルーキー"
+        case 3: return "チャレンジャー"
+        case 4: return "スピーカー"
+        case 5: return "プレゼンター"
+        case 6...8: return "ベテラン"
+        default: return "マスター"
         }
     }
 
@@ -242,12 +242,12 @@ final class UserStatsManager: ObservableObject {
 
         if badges.isEmpty {
             badges = [
-                Badge(id: "badge_first_step", title: "はじめの一歩", description: "最初の学習を完了した証", iconName: "shoeprints.fill", colorName: "blue", isUnlocked: false),
-                Badge(id: "badge_streak_3", title: "3日連続ストリーク", description: "3日連続で学習を継続！", iconName: "flame.fill", colorName: "orange", isUnlocked: false),
-                Badge(id: "badge_streak_7", title: "1週間ストリーク", description: "7日間連続で学び続けた猛者", iconName: "bolt.heart.fill", colorName: "red", isUnlocked: false),
-                Badge(id: "badge_quiz_master", title: "パーフェクトマスター", description: "クイズで満点を獲得！", iconName: "star.fill", colorName: "yellow", isUnlocked: false),
-                Badge(id: "badge_rehearsal_pro", title: "ステージの覇者", description: "スライドリハーサルを完走", iconName: "mic.fill", colorName: "purple", isUnlocked: false),
-                Badge(id: "badge_xp_300", title: "情熱のプレゼンター", description: "累計300 XPを獲得", iconName: "crown.fill", colorName: "indigo", isUnlocked: false)
+                Badge(id: "badge_first_step", title: "初回クリア", description: "はじめてカードを学習した", iconName: "shoeprints.fill", colorName: "blue", isUnlocked: false),
+                Badge(id: "badge_streak_3", title: "3日連続", description: "3日つづけて学習した", iconName: "flame.fill", colorName: "orange", isUnlocked: false),
+                Badge(id: "badge_streak_7", title: "7日連続", description: "7日つづけて学習した", iconName: "bolt.heart.fill", colorName: "red", isUnlocked: false),
+                Badge(id: "badge_quiz_master", title: "満点クリア", description: "クイズで全問正解した", iconName: "star.fill", colorName: "yellow", isUnlocked: false),
+                Badge(id: "badge_rehearsal_pro", title: "リハーサル完了", description: "スライドリハーサルを最後まで通した", iconName: "mic.fill", colorName: "purple", isUnlocked: false),
+                Badge(id: "badge_xp_300", title: "コツコツ派", description: "累計300 XPを達成した", iconName: "crown.fill", colorName: "indigo", isUnlocked: false)
             ]
         }
     }

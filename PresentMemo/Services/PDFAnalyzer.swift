@@ -123,7 +123,7 @@ class PDFAnalyzer {
             let semanticInput = importantCandidates.map { (key: $0.term, value: $0.freq) }
             rankedAll = await rerankBySemanticSimilarity(candidates: Array(semanticInput), document: sourceText)
         } else {
-            print("⚡️ PDFAnalyzer: semantic rerank OFF（重要度ランキング）")
+            print("[PDFAnalyzer] semantic rerank OFF")
             rankedAll = importantCandidates
                 .map { (term: $0.term, score: $0.score) }
         }
@@ -137,7 +137,7 @@ class PDFAnalyzer {
 
         // MLP重み付けリランク（学習済みモデルがあれば）
         if KeywordMLPService.shared.hasTrainedModel {
-            print("🧠 PDFAnalyzer: MLP重み付けリランク実行中...")
+            print("[PDFAnalyzer] MLP rerank running...")
             scoredResults = KeywordMLPService.shared.rerankCandidates(
                 candidates: scoredResults,
                 sourceText: sourceText
@@ -157,7 +157,7 @@ class PDFAnalyzer {
         // CoreML Sentence-BERT モデルによる文全体のベクトル取得
         let docVector: [Float]?
         do {
-            print("🚀 CoreML: 文全体(1000文字)の埋め込みベクトル取得開始...")
+            print("[CoreML] Computing text embedding...")
             // 劇的な遅延を回避：swift-transformersは全テキストを走査してしまうため、
             // 最大128トークンしか食わないSBERTの仕様に合わせて先頭1000文字のみ抜き出してベクトル化する
             let docPrefix = String(document.prefix(1000))

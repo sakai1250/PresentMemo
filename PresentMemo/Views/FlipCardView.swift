@@ -23,58 +23,92 @@ struct FlipCardView: View {
     var body: some View {
         ZStack {
             // Back
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color(uiColor: .secondarySystemBackground))
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(StudyTheme.card)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color(uiColor: .separator).opacity(0.4), lineWidth: 0.5)
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .stroke(AppCleanColor.sky.opacity(0.35), lineWidth: 2)
                 )
-                .shadow(color: .black.opacity(0.06), radius: 6, y: 2)
+                .shadow(color: StudyTheme.cardShadow, radius: 14, y: 6)
                 .overlay(
                     VStack(spacing: 12) {
                         HStack {
+                            Text("ANSWER")
+                                .font(.system(size: 11, weight: .black, design: .rounded))
+                                .tracking(1.2)
+                                .foregroundStyle(AppCleanColor.mint)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(Capsule().fill(AppCleanColor.mint.opacity(0.15)))
                             Spacer()
                             Button {
                                 speak(back)
                             } label: {
                                 Image(systemName: "speaker.wave.2.fill")
                                     .font(.subheadline)
-                                    .foregroundStyle(Color.accentColor)
-                                    .padding(8)
-                                    .background(Color.primary.opacity(0.06))
+                                    .foregroundStyle(AppCleanColor.primaryAccent)
+                                    .padding(9)
+                                    .background(AppCleanColor.primaryAccent.opacity(0.12))
                                     .clipShape(Circle())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(PopPressButtonStyle())
                         }
 
-                        Text(front).font(.title3).bold().foregroundStyle(.secondary)
+                        Text(front)
+                            .font(.system(size: 18, weight: .bold, design: .rounded))
+                            .foregroundStyle(.secondary)
                         Divider()
-                        Text(back).font(.body).multilineTextAlignment(.center)
+                        Text(back)
+                            .font(.system(size: 17, weight: .medium, design: .rounded))
+                            .multilineTextAlignment(.center)
 
                         if let translated = japaneseTranslation {
                             Text(translated)
-                                .font(.title3.weight(.semibold))
+                                .font(.system(size: 18, weight: .bold, design: .rounded))
                                 .foregroundStyle(.primary)
                                 .multilineTextAlignment(.center)
                                 .padding(.top, 4)
                         } else if !example.isEmpty {
-                            Text(example).font(.caption).italic()
-                                .foregroundStyle(.secondary).multilineTextAlignment(.center)
+                            Text(example)
+                                .font(.caption)
+                                .italic()
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
                                 .padding(.top, 4)
                         }
                     }
-                    .padding(20)
+                    .padding(22)
                 )
                 .rotation3DEffect(.degrees(isFlipped ? 0 : -180), axis: (0, 1, 0))
                 .opacity(isFlipped ? 1 : 0)
 
             // Front
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color.accentColor)
-                .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(AppCleanColor.primaryAccent)
+                .overlay(
+                    ZStack {
+                        Circle()
+                            .fill(Color.white.opacity(0.14))
+                            .frame(width: 150, height: 150)
+                            .offset(x: -115, y: -90)
+                        Circle()
+                            .fill(AppCleanColor.sunny.opacity(0.24))
+                            .frame(width: 110, height: 110)
+                            .offset(x: 130, y: 95)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                )
+                .shadow(color: AppCleanColor.primaryAccent.opacity(0.32), radius: 16, y: 8)
                 .overlay(
                     VStack(spacing: 8) {
                         HStack {
+                            Text("TERM")
+                                .font(.system(size: 11, weight: .black, design: .rounded))
+                                .tracking(1.2)
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(Capsule().fill(Color.white.opacity(0.22)))
                             Spacer()
                             Button {
                                 speak(front)
@@ -82,20 +116,27 @@ struct FlipCardView: View {
                                 Image(systemName: "speaker.wave.2.fill")
                                     .font(.subheadline)
                                     .foregroundStyle(.white)
-                                    .padding(8)
-                                    .background(Color.white.opacity(0.2))
+                                    .padding(9)
+                                    .background(Color.white.opacity(0.22))
                                     .clipShape(Circle())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(PopPressButtonStyle())
                         }
 
                         Spacer()
-                        Text(front).font(.largeTitle).bold().foregroundStyle(.white)
+                        Text(front)
+                            .font(.system(size: 32, weight: .heavy, design: .rounded))
+                            .foregroundStyle(.white)
                             .multilineTextAlignment(.center)
                         Spacer()
-                        Text(L("study.tap_flip")).font(.caption).foregroundStyle(.white.opacity(0.7))
+                        Text(L("study.tap_flip"))
+                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            .foregroundStyle(.white.opacity(0.85))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .background(Capsule().fill(Color.white.opacity(0.18)))
                     }
-                    .padding(20)
+                    .padding(22)
                 )
                 .rotation3DEffect(.degrees(isFlipped ? 180 : 0), axis: (0, 1, 0))
                 .opacity(isFlipped ? 0 : 1)

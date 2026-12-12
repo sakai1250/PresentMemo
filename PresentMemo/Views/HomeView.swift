@@ -36,16 +36,15 @@ struct HomeView: View {
                         HStack(alignment: .center) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("PresentMemo")
-                                    .font(.title2.bold())
+                                    .font(.system(size: 24, weight: .heavy, design: .rounded))
                                     .foregroundStyle(Color.primary)
                                 Text("プレゼン原稿・重要単語の暗記")
-                                    .font(.caption)
+                                    .font(.system(size: 12, weight: .medium, design: .rounded))
                                     .foregroundStyle(.secondary)
                             }
 
                             Spacer()
 
-                            // Gamification Badges Button
                             Button {
                                 activeSheet = .profile
                             } label: {
@@ -54,7 +53,7 @@ struct HomeView: View {
                                     XpPillBadge(level: stats.level, totalXP: stats.totalXP)
                                 }
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(PopPressButtonStyle())
                         }
                         .padding(.horizontal)
                         .padding(.top, 4)
@@ -70,9 +69,9 @@ struct HomeView: View {
                         // Stats pills
                         if !deckVM.decks.isEmpty {
                             HStack(spacing: 12) {
-                                StatPill(value: "\(deckVM.decks.count)",  label: L("stats.decks"),   icon: "books.vertical.fill",  color: .blue)
-                                StatPill(value: "\(totalCards)",          label: L("stats.cards"),   icon: "rectangle.stack.fill", color: .orange)
-                                StatPill(value: "\(totalMastered)",       label: L("stats.mastered"),icon: "checkmark.seal.fill",  color: .green)
+                                StatPill(value: "\(deckVM.decks.count)",  label: L("stats.decks"),   icon: "books.vertical.fill",  color: AppCleanColor.sky)
+                                StatPill(value: "\(totalCards)",          label: L("stats.cards"),   icon: "rectangle.stack.fill", color: AppCleanColor.coral)
+                                StatPill(value: "\(totalMastered)",       label: L("stats.mastered"),icon: "checkmark.seal.fill",  color: AppCleanColor.mint)
                             }.padding(.horizontal)
                         }
 
@@ -81,11 +80,14 @@ struct HomeView: View {
                             VStack(alignment: .leading, spacing: 12) {
                                 HStack {
                                     Text(L("home.stats_chart_title"))
-                                        .font(.headline)
+                                        .font(.system(size: 17, weight: .bold, design: .rounded))
                                     Spacer()
                                     Text("習得率 \(Int(overallProgressRatio * 100))%")
-                                        .font(.caption.bold())
-                                        .foregroundStyle(Color.accentColor)
+                                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                                        .foregroundStyle(AppCleanColor.primaryAccent)
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 4)
+                                        .background(Capsule().fill(AppCleanColor.primaryAccent.opacity(0.12)))
                                 }
 
                                 Chart(masteryData) { item in
@@ -94,10 +96,10 @@ struct HomeView: View {
                                         y: .value(L("home.stats_chart_y"), item.count)
                                     )
                                     .foregroundStyle(item.color)
-                                    .cornerRadius(4)
+                                    .cornerRadius(8)
                                     .annotation(position: .top) {
                                         Text("\(item.count)")
-                                            .font(.caption2.bold())
+                                            .font(.system(size: 11, weight: .bold, design: .rounded))
                                             .foregroundStyle(.secondary)
                                     }
                                 }
@@ -224,46 +226,63 @@ struct HomeView: View {
         Button {
             activeSheet = .profile
         } label: {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    HStack(spacing: 6) {
-                        Image(systemName: "checklist")
-                            .foregroundStyle(Color.accentColor)
+                    HStack(spacing: 8) {
+                        ZStack {
+                            Circle()
+                                .fill(AppCleanColor.mint.opacity(0.18))
+                                .frame(width: 28, height: 28)
+                            Image(systemName: "checklist")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(AppCleanColor.mint)
+                        }
                         Text("デイリーミッション")
-                            .font(.subheadline.bold())
+                            .font(.system(size: 15, weight: .bold, design: .rounded))
                     }
                     Spacer()
                     let completed = stats.dailyQuests.filter(\.isCompleted).count
                     Text("\(completed) / \(stats.dailyQuests.count) 完了")
-                        .font(.caption.bold())
-                        .foregroundStyle(completed == stats.dailyQuests.count ? Color.green : Color.secondary)
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundStyle(completed == stats.dailyQuests.count ? AppCleanColor.mint : AppCleanColor.primaryAccent)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(
+                            Capsule()
+                                .fill((completed == stats.dailyQuests.count ? AppCleanColor.mint : AppCleanColor.primaryAccent).opacity(0.14))
+                        )
                 }
 
-                // Quests miniature list
                 ForEach(stats.dailyQuests.prefix(2)) { quest in
-                    HStack(spacing: 8) {
+                    HStack(spacing: 10) {
                         Image(systemName: quest.isCompleted ? "checkmark.circle.fill" : "circle")
-                            .font(.caption)
-                            .foregroundStyle(quest.isCompleted ? Color.green : Color.secondary)
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(quest.isCompleted ? AppCleanColor.mint : Color.secondary.opacity(0.6))
 
                         Text(quest.title)
-                            .font(.caption)
+                            .font(.system(size: 13, weight: .semibold, design: .rounded))
                             .foregroundStyle(quest.isCompleted ? .secondary : .primary)
                             .strikethrough(quest.isCompleted, color: .secondary)
 
                         Spacer()
 
                         Text("+\(quest.rewardXP) XP")
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(quest.isCompleted ? Color.secondary : Color.accentColor)
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .foregroundStyle(quest.isCompleted ? .secondary : AppCleanColor.coral)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(
+                                Capsule()
+                                    .fill(quest.isCompleted ? Color(uiColor: .tertiarySystemFill) : AppCleanColor.coral.opacity(0.14))
+                            )
                     }
                 }
             }
-            .padding(14)
+            .padding(16)
             .glassCard()
             .padding(.horizontal)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PopPressButtonStyle())
     }
 
     private func quickStartCard(deck: Deck) -> some View {
@@ -271,37 +290,41 @@ struct HomeView: View {
             CardStudyView(deck: deck)
         } label: {
             HStack(spacing: 14) {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(Color.orange.opacity(0.12))
-                    .frame(width: 44, height: 44)
+                Circle()
+                    .fill(Color.white.opacity(0.24))
+                    .frame(width: 48, height: 48)
                     .overlay(
                         Image(systemName: "bolt.fill")
-                            .font(.headline)
-                            .foregroundStyle(Color.orange)
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundStyle(.white)
                     )
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text("クイック復習")
-                        .font(.subheadline.bold())
-                        .foregroundStyle(.primary)
+                        .font(.system(size: 16, weight: .heavy, design: .rounded))
+                        .foregroundStyle(.white)
 
-                    Text("「\(deck.name)」ですぐに暗記をスタート")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    Text("「\(deck.name)」ですぐにスタート")
+                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.9))
                         .lineLimit(1)
                 }
 
                 Spacer()
 
-                Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Image(systemName: "play.circle.fill")
+                    .font(.system(size: 28))
+                    .foregroundStyle(.white)
             }
-            .padding(12)
-            .glassCard()
+            .padding(16)
+            .background(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(AppCleanColor.coral)
+                    .shadow(color: AppCleanColor.coral.opacity(0.32), radius: 12, x: 0, y: 6)
+            )
             .padding(.horizontal)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PopPressButtonStyle())
     }
 
     private func handleModeTap(_ mode: AppMode) {
@@ -343,10 +366,10 @@ struct MasteryChartItem: Identifiable {
     var label: String { level.label }
     var color: Color {
         switch level {
-        case .new: return .gray
-        case .learning: return .orange
-        case .reviewing: return .yellow
-        case .mastered: return .green
+        case .new: return Color.gray.opacity(0.45)
+        case .learning: return AppCleanColor.coral
+        case .reviewing: return AppCleanColor.sunny
+        case .mastered: return AppCleanColor.mint
         }
     }
 }
@@ -354,13 +377,24 @@ struct MasteryChartItem: Identifiable {
 struct StatPill: View {
     let value: String; let label: String; let icon: String; let color: Color
     var body: some View {
-        VStack(spacing: 6) {
-            Image(systemName: icon).font(.title3).foregroundStyle(color)
-            Text(value).font(.title2).bold()
-            Text(label).font(.caption2).foregroundStyle(.secondary)
+        VStack(spacing: 8) {
+            ZStack {
+                Circle()
+                    .fill(color.opacity(0.16))
+                    .frame(width: 38, height: 38)
+                Image(systemName: icon)
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(color)
+            }
+            Text(value)
+                .font(.system(size: 22, weight: .heavy, design: .rounded))
+            Text(label)
+                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .foregroundStyle(.secondary)
         }
-        .frame(maxWidth: .infinity).padding(.vertical, 12)
-        .glassCard(cornerRadius: 11)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 14)
+        .glassCard(cornerRadius: 18)
     }
 }
 
@@ -371,26 +405,31 @@ struct ModeCard: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(colorForMode.opacity(0.12))
-                    .frame(width: 42, height: 42)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(colorForMode.opacity(0.16))
+                    .frame(width: 46, height: 46)
                     .overlay(
                         Image(systemName: mode.iconName)
-                            .font(.headline)
+                            .font(.system(size: 19, weight: .bold))
                             .foregroundStyle(colorForMode)
                     )
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(mode.localizedName).font(.subheadline.bold())
-                    Text(modeDescription).font(.caption).foregroundStyle(.secondary)
+                    Text(mode.localizedName)
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                    Text(modeDescription)
+                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(colorForMode.opacity(0.75))
             }
-            .padding(12)
-            .glassCard()
+            .padding(14)
+            .glassCard(cornerRadius: 18)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PopPressButtonStyle())
         .transformAnchorPreference(key: CoachTargetKey.self, value: .bounds) { dict, anchor in
             if mode == .manualInput {
                 dict[.selectManual] = anchor
@@ -400,12 +439,12 @@ struct ModeCard: View {
 
     var colorForMode: Color {
         switch mode {
-        case .default: return .blue
-        case .manualInput: return .teal
-        case .csvImport: return .indigo
-        case .pdfAnalysis: return .orange
-        case .powerPoint: return .red
-        case .scriptPaste: return Color.accentColor
+        case .default: return AppCleanColor.sky
+        case .manualInput: return AppCleanColor.mint
+        case .csvImport: return AppCleanColor.violet
+        case .pdfAnalysis: return AppCleanColor.coral
+        case .powerPoint: return AppCleanColor.berry
+        case .scriptPaste: return AppCleanColor.primaryAccent
         }
     }
 
@@ -425,52 +464,64 @@ struct DeckRowCard: View {
     let deck: Deck
 
     var body: some View {
-        HStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(deck.name).font(.headline)
-                HStack(spacing: 8) {
-                    Text(deck.mode.localizedName)
-                        .font(.caption).bold()
+        HStack(spacing: 14) {
+            RoundedRectangle(cornerRadius: 13, style: .continuous)
+                .fill(modeColor.opacity(0.16))
+                .frame(width: 44, height: 44)
+                .overlay(
+                    Image(systemName: deck.mode.iconName)
+                        .font(.system(size: 18, weight: .bold))
                         .foregroundStyle(modeColor)
-                        .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(modeColor.opacity(0.12)).cornerRadius(6)
+                )
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(deck.name)
+                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .lineLimit(1)
+                HStack(spacing: 6) {
+                    Text(deck.mode.localizedName)
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundStyle(modeColor)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(modeColor.opacity(0.14)))
 
                     Text("\(deck.cards.count) \(L("stats.cards"))")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.secondary)
 
                     if let countdown = deck.presentationCountdownText {
                         Text(countdown)
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.system(size: 10, weight: .bold, design: .rounded))
                             .foregroundStyle(daysRemainingColor)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(daysRemainingColor.opacity(0.12))
-                            .cornerRadius(6)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background(Capsule().fill(daysRemainingColor.opacity(0.14)))
                     }
                 }
             }
             Spacer()
-            ProgressRing(progress: deck.progressRatio, size: 36)
+            ProgressRing(progress: deck.progressRatio, size: 42)
         }
         .padding(14)
-        .glassCard()
+        .glassCard(cornerRadius: 18)
     }
 
     var daysRemainingColor: Color {
         guard let days = deck.daysUntilPresentation else { return .secondary }
-        if days <= 1 { return .red }
-        if days <= 3 { return .orange }
-        return .blue
+        if days <= 1 { return AppCleanColor.berry }
+        if days <= 3 { return AppCleanColor.coral }
+        return AppCleanColor.sky
     }
 
     var modeColor: Color {
         switch deck.mode {
-        case .default: return .blue
-        case .manualInput: return .teal
-        case .csvImport: return .indigo
-        case .pdfAnalysis: return .red
-        case .powerPoint: return .orange
-        case .scriptPaste: return .purple
+        case .default: return AppCleanColor.sky
+        case .manualInput: return AppCleanColor.mint
+        case .csvImport: return AppCleanColor.violet
+        case .pdfAnalysis: return AppCleanColor.berry
+        case .powerPoint: return AppCleanColor.coral
+        case .scriptPaste: return AppCleanColor.primaryAccent
         }
     }
 }
@@ -479,16 +530,17 @@ struct ProgressRing: View {
     let progress: Double; let size: CGFloat
     var body: some View {
         ZStack {
-            Circle().stroke(Color.gray.opacity(0.18), lineWidth: 3.5)
+            Circle().stroke(AppCleanColor.primaryAccent.opacity(0.14), lineWidth: max(4, size * 0.11))
             Circle().trim(from: 0, to: progress)
                 .stroke(
-                    Color.accentColor,
-                    style: StrokeStyle(lineWidth: 3.5, lineCap: .round)
+                    progress >= 0.8 ? AppCleanColor.mint : AppCleanColor.primaryAccent,
+                    style: StrokeStyle(lineWidth: max(4, size * 0.11), lineCap: .round)
                 )
                 .rotationEffect(.degrees(-90))
-            Text("\(Int(progress * 100))%").font(.system(size: size * 0.28, weight: .bold))
+            Text("\(Int(progress * 100))%")
+                .font(.system(size: size * 0.27, weight: .heavy, design: .rounded))
         }
         .frame(width: size, height: size)
-        .animation(.easeInOut, value: progress)
+        .animation(.spring(response: 0.45, dampingFraction: 0.78), value: progress)
     }
 }

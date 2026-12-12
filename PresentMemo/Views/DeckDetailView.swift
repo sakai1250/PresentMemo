@@ -24,19 +24,15 @@ struct DeckDetailView: View {
                 targetDateBanner
 
                 // Progress header
-                VStack(spacing: 8) {
-                    ProgressRing(progress: currentDeck.progressRatio, size: 80)
+                VStack(spacing: 10) {
+                    ProgressRing(progress: currentDeck.progressRatio, size: 88)
                     Text("\(currentDeck.masteredCount) / \(currentDeck.cards.count) \(L("stats.mastered"))")
-                        .font(.subheadline).foregroundStyle(.secondary)
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .foregroundStyle(.secondary)
                 }
-                .padding()
+                .padding(.vertical, 18)
                 .frame(maxWidth: .infinity)
-                .background(StudyTheme.card)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 11)
-                        .stroke(StudyTheme.border, lineWidth: 0.5)
-                )
-                .cornerRadius(11)
+                .glassCard(cornerRadius: 20)
                 .padding(.horizontal)
 
                 // Action buttons
@@ -44,26 +40,27 @@ struct DeckDetailView: View {
                     NavigationLink {
                         CardStudyView(deck: currentDeck)
                     } label: {
-                        ActionButton(title: L("deck.study"), icon: "rectangle.stack", color: .blue)
+                        ActionButton(title: L("deck.study"), icon: "rectangle.stack.fill", color: AppCleanColor.sky)
                     }
                     NavigationLink {
                         QuizView(deck: currentDeck)
                     } label: {
-                        ActionButton(title: L("deck.quiz"), icon: "questionmark.circle", color: .purple)
+                        ActionButton(title: L("deck.quiz"), icon: "questionmark.circle.fill", color: AppCleanColor.violet)
                     }
                     NavigationLink {
                         ListeningModeView(deck: currentDeck)
                     } label: {
-                        ActionButton(title: L("deck.listen"), icon: "speaker.wave.2", color: .teal)
+                        ActionButton(title: L("deck.listen"), icon: "speaker.wave.2.fill", color: AppCleanColor.mint)
                     }
                     if !currentDeck.slideNotes.isEmpty || !currentDeck.slideTexts.isEmpty {
                         NavigationLink {
                             RehearsalView(deck: currentDeck)
                         } label: {
-                            ActionButton(title: L("deck.rehearsal"), icon: "play.rectangle", color: .orange)
+                            ActionButton(title: L("deck.rehearsal"), icon: "play.rectangle.fill", color: AppCleanColor.coral)
                         }
                     }
                 }
+                .buttonStyle(PopPressButtonStyle())
                 .padding(.horizontal)
 
                 // Slide notes section
@@ -235,25 +232,30 @@ struct DeckDetailView: View {
             showDatePicker = true
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: "calendar.badge.clock")
-                    .font(.title3)
-                    .foregroundStyle(Color.accentColor)
+                ZStack {
+                    Circle()
+                        .fill(AppCleanColor.coral.opacity(0.16))
+                        .frame(width: 38, height: 38)
+                    Image(systemName: "calendar.badge.clock")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(AppCleanColor.coral)
+                }
 
                 VStack(alignment: .leading, spacing: 2) {
                     if let countdown = currentDeck.presentationCountdownText {
                         Text(countdown)
-                            .font(.subheadline.bold())
+                            .font(.system(size: 15, weight: .bold, design: .rounded))
                             .foregroundStyle(.primary)
 
                         if let target = currentDeck.targetPresentationDate {
                             let formatted = DateFormatter.localizedString(from: target, dateStyle: .medium, timeStyle: .none)
                             Text(String(format: L("deck.target_date_banner"), formatted))
-                                .font(.caption2)
+                                .font(.system(size: 11, weight: .medium, design: .rounded))
                                 .foregroundStyle(.secondary)
                         }
                     } else {
                         Text(L("deck.set_target_date"))
-                            .font(.subheadline)
+                            .font(.system(size: 14, weight: .semibold, design: .rounded))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -261,17 +263,15 @@ struct DeckDetailView: View {
                 Spacer()
 
                 Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(AppCleanColor.coral.opacity(0.75))
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 14)
             .padding(.vertical, 12)
-            .background(StudyTheme.card)
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(StudyTheme.border, lineWidth: 1))
-            .cornerRadius(12)
+            .glassCard(cornerRadius: 18)
             .padding(.horizontal)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PopPressButtonStyle())
     }
 
     private var slideNotesSection: some View {
@@ -476,17 +476,31 @@ func |><A, B>(a: A, f: (A) -> B) -> B { f(a) }
 struct ActionButton: View {
     let title: String; let icon: String; let color: Color
     var body: some View {
-        VStack(spacing: 6) {
-            Image(systemName: icon).font(.title2).foregroundStyle(color)
-            Text(title).font(.caption).bold().foregroundStyle(.primary)
+        VStack(spacing: 8) {
+            ZStack {
+                Circle()
+                    .fill(color.opacity(0.18))
+                    .frame(width: 40, height: 40)
+                Image(systemName: icon)
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(color)
+            }
+            Text(title)
+                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .foregroundStyle(.primary)
+                .lineLimit(1)
         }
-        .frame(maxWidth: .infinity).padding(.vertical, 12)
-        .background(Color(uiColor: .secondarySystemBackground))
-        .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(StudyTheme.border, lineWidth: 0.5)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 14)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(StudyTheme.card)
         )
-        .cornerRadius(10)
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(color.opacity(0.28), lineWidth: 1.4)
+        )
+        .shadow(color: color.opacity(0.14), radius: 8, x: 0, y: 4)
     }
 }
 

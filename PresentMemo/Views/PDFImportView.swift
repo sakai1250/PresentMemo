@@ -250,7 +250,7 @@ struct PDFImportView: View {
                         print("⏱️ [4] AIサービス 重要単語抽出: \(String(format: "%.2f", CFAbsoluteTimeGetCurrent() - t3))秒")
                     } else {
                         aiTerms = []
-                        print("⚡️ [4] AIサービス 重要単語抽出: OFF")
+                        print("[PDFImport] keyword extraction service: OFF")
                     }
 
                     updateProgress(0.90, status: L("pdf.step.finalizing"))
@@ -291,7 +291,7 @@ struct PDFImportView: View {
                         print("⏱️ [3] AIサービス 重要単語抽出: \(String(format: "%.2f", CFAbsoluteTimeGetCurrent() - t2))秒")
                     } else {
                         aiTerms = []
-                        print("⚡️ [3] AIサービス 重要単語抽出: OFF")
+                        print("[PDFImport] keyword extraction service: OFF")
                     }
 
                     updateProgress(0.90, status: L("pdf.step.finalizing"))

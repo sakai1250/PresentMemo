@@ -12,16 +12,16 @@ struct ProfileAchievementSheet: View {
                     VStack(spacing: 12) {
                         ZStack {
                             Circle()
-                                .fill(Color.accentColor.opacity(0.12))
-                                .frame(width: 80, height: 80)
+                                .fill(AppCleanColor.sky.opacity(0.18))
+                                .frame(width: 86, height: 86)
 
                             Image(systemName: "person.crop.circle.fill")
-                                .font(.system(size: 60))
-                                .foregroundStyle(Color.accentColor)
+                                .font(.system(size: 62))
+                                .foregroundStyle(AppCleanColor.primaryAccent)
                         }
 
                         Text(stats.levelTitle)
-                            .font(.title3.bold())
+                            .font(.system(size: 20, weight: .heavy, design: .rounded))
 
                         HStack(spacing: 12) {
                             StreakFlameBadge(streakCount: stats.streakCount, isActiveToday: stats.isStreakActiveToday)
@@ -79,12 +79,11 @@ struct ProfileAchievementSheet: View {
                                 Spacer()
 
                                 Text("+\(quest.rewardXP) XP")
-                                    .font(.caption.bold())
+                                    .font(.system(size: 12, weight: .bold, design: .rounded))
                                     .foregroundStyle(.white)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
-                                    .background(quest.isCompleted ? Color.gray : Color.orange)
-                                    .cornerRadius(6)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 5)
+                                    .background(Capsule().fill(quest.isCompleted ? Color.gray : AppCleanColor.coral))
                             }
                             .padding()
                             .glassCard()
@@ -144,13 +143,13 @@ struct ProfileAchievementSheet: View {
 
     private func badgeColor(_ name: String) -> Color {
         switch name {
-        case "blue": return .blue
-        case "orange": return .orange
-        case "red": return .red
-        case "yellow": return .yellow
-        case "purple": return .indigo
-        case "indigo": return .indigo
-        default: return .teal
+        case "blue": return AppCleanColor.sky
+        case "orange": return AppCleanColor.coral
+        case "red": return AppCleanColor.berry
+        case "yellow": return AppCleanColor.sunny
+        case "purple": return AppCleanColor.violet
+        case "indigo": return AppCleanColor.violet
+        default: return AppCleanColor.mint
         }
     }
 }

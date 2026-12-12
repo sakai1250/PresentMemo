@@ -17,7 +17,6 @@
 		2C95FF66B6882D148DCB3781 /* BatchSlideNotesSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E23D3C3500546F75690049F /* BatchSlideNotesSheet.swift */; };
 		36FC7CFC1FB34EA4A1BA3376 /* RehearsalViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8D3853A7E39463F96005E79 /* RehearsalViewModel.swift */; };
 		398D12BE32E89CD1A0716FED /* UserStatsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31CDC9AA73DFEDFB35ECC8BE /* UserStatsManager.swift */; };
-		3CECA210CDC61F0F63308154 /* CLIPVisionEncoder.mlpackage in Sources */ = {isa = PBXBuildFile; fileRef = 98167EAC87D147070B496111 /* CLIPVisionEncoder.mlpackage */; };
 		3E67EB57DCA0466EBD4EDE55 /* PresentMemoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F62CF9D8AA048C985A4C503 /* PresentMemoApp.swift */; };
 		3E7FA61F0C8DEC22A41E42F5 /* ModernTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90C0B57CAC11B5C775F7581B /* ModernTheme.swift */; };
 		40F84F60B7324C27ACD7C5A4 /* RehearsalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5EC56582D4A49829BF6235A /* RehearsalView.swift */; };
@@ -105,7 +104,6 @@
 		938A8A59BE2E40C48FF53DA0 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		96710E49DA094346BBC287C8 /* QuizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizView.swift; sourceTree = "<group>"; };
 		96BA5FD42B0C4B4DBE3C3B4E /* DeckViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckViewModel.swift; sourceTree = "<group>"; };
-		98167EAC87D147070B496111 /* CLIPVisionEncoder.mlpackage */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.mlpackage; name = CLIPVisionEncoder.mlpackage; path = MLModels/CLIPVisionEncoder.mlpackage; sourceTree = "<group>"; };
 		99B48BA8FC1A4B8C87CFB004 /* CardStudyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardStudyView.swift; sourceTree = "<group>"; };
 		9C0E882D4D014AE6BF64019E /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		A13097B9DC87402492F07EC7 /* FlipCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlipCardView.swift; sourceTree = "<group>"; };
@@ -193,7 +191,6 @@
 		9FA0F55E7613C21DCA1BE2C4 /* MLModels */ = {
 			isa = PBXGroup;
 			children = (
-				98167EAC87D147070B496111 /* CLIPVisionEncoder.mlpackage */,
 				DBC20F0DE1DBF3A5B0C2DDC4 /* CLIPTextEncoder.mlpackage */,
 				1314F95DAD5C98A6187CF025 /* SentenceBERT.mlpackage */,
 			);
@@ -371,7 +368,6 @@
 				5A742B342F951A5B0025A676 /* GlossaryListView.swift in Sources */,
 				5A742B282F9511930025A676 /* SlideScore.swift in Sources */,
 				0C2FA244A41969D15F0814F2 /* CoreMLTokenizerService.swift in Sources */,
-				3CECA210CDC61F0F63308154 /* CLIPVisionEncoder.mlpackage in Sources */,
 				89DD25D5A78439B4A3F52761 /* CLIPTextEncoder.mlpackage in Sources */,
 				5A6A4D3F2F9DC97100E7E96B /* TermExtractionTextFilter.swift in Sources */,
 				D04DE27FE2CD3D9861095238 /* SentenceBERT.mlpackage in Sources */,

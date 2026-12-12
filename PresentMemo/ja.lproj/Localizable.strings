@@ -1,9 +1,9 @@
 /* App */
 "app.name" = "MAIORAL";
-"splash.tagline" = "Practice. Recall. Present.";
-"start.eyebrow" = "発表暗記";
-"start.title" = "言葉を、発表前の手元へ";
-"start.subtitle" = "要点をカードにして、見ずに言える状態へ。";
+"splash.tagline" = "発表前の単語・セリフ暗記";
+"start.eyebrow" = "発表サポート";
+"start.title" = "発表前の単語とセリフをサクッと暗記";
+"start.subtitle" = "スライドや原稿からカードを作って、スキマ時間に覚えられます。";
 "start.cta" = "はじめる";
 "start.tutorial_cta" = "操作を見ながら始める";
 "start.note.title" = "まずは3語から";
@@ -18,7 +18,7 @@
 
 /* Home */
 "home.welcome" = "MAIORALへようこそ";
-"home.subtitle" = "発表で詰まりやすい言葉を、短く繰り返す";
+"home.subtitle" = "発表で使う単語やセリフを練習";
 "home.recent" = "最近のデッキ";
 "home.new_deck" = "新しいデッキを作成";
 "home.empty" = "デッキがありません。\n作成してスタートしましょう！";
@@ -238,7 +238,7 @@
 "csv.no_data" = "インポート可能なデータがありません";
 
 /* Notifications */
-"notification.title" = "学習の時間です！📚";
+"notification.title" = "復習の時間です";
 "notification.body" = "デッキを復習しましょう：%@";
 "notification.word_body" = "%@（%@）";
 "notification.recall_prompt" = "意味を思い出す";
@@ -281,7 +281,7 @@
 "deck.target_date_banner" = "本番予定: %@";
 "deck.edit_target_date" = "発表日の変更";
 "deck.countdown_days" = "本番まで あと%d日";
-"deck.countdown_today" = "🔥 今日が本番です！";
+"deck.countdown_today" = "今日が本番です！";
 "deck.countdown_past" = "本番終了";
 
 /* Rehearsal Improvements */

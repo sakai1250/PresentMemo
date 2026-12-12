@@ -35,16 +35,16 @@ struct QuizView: View {
 
             // Term
             Text(q.card.term)
-                .font(.title2).bold()
+                .font(.system(size: 24, weight: .heavy, design: .rounded))
+                .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
-                .padding(24)
+                .padding(26)
                 .frame(maxWidth: .infinity)
-                .background(Color.accentColor.opacity(0.08))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 11)
-                        .stroke(Color.accentColor.opacity(0.2), lineWidth: 0.5)
+                .background(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .fill(AppCleanColor.violet)
+                        .shadow(color: AppCleanColor.violet.opacity(0.28), radius: 12, y: 6)
                 )
-                .cornerRadius(11)
                 .padding(.horizontal)
 
             // Choices
@@ -153,30 +153,36 @@ struct ChoiceButton: View {
 
     var bg: Color {
         switch state {
-        case .normal:  return Color(uiColor: .secondarySystemBackground)
-        case .correct: return Color.green.opacity(0.15)
-        case .wrong:   return Color.red.opacity(0.15)
+        case .normal:  return StudyTheme.card
+        case .correct: return AppCleanColor.mint.opacity(0.16)
+        case .wrong:   return AppCleanColor.berry.opacity(0.16)
         }
     }
     var border: Color {
         switch state {
-        case .normal:  return Color(uiColor: .separator).opacity(0.4)
-        case .correct: return .green
-        case .wrong:   return .red
+        case .normal:  return StudyTheme.border
+        case .correct: return AppCleanColor.mint
+        case .wrong:   return AppCleanColor.berry
         }
     }
     var body: some View {
         Button(action: action) {
             Text(text)
-                .font(.body.weight(.medium))
+                .font(.system(size: 16, weight: .semibold, design: .rounded))
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
-                .background(bg)
-                .overlay(RoundedRectangle(cornerRadius: 11).stroke(border, lineWidth: state == .normal ? 0.5 : 1.5))
-                .cornerRadius(11)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 15)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(bg)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(border, lineWidth: state == .normal ? 1.2 : 2)
+                )
+                .shadow(color: StudyTheme.cardShadow, radius: 6, y: 2)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PopPressButtonStyle())
     }
 }

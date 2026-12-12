@@ -65,27 +65,22 @@ private struct BrandSplashView: View {
 
     var body: some View {
         ZStack {
-            Color(uiColor: .systemBackground)
-            .ignoresSafeArea()
+            AuroraBackground()
 
             VStack(spacing: 10) {
-                (
-                    Text("M")
-                    + Text("AI").foregroundStyle(StudyTheme.accent)
-                    + Text("ORAL")
-                )
-                .font(.system(size: 32, weight: .semibold, design: .serif))
-                .foregroundStyle(.primary)
+                Text("MAIORAL")
+                    .font(.system(size: 36, weight: .black, design: .rounded))
+                    .foregroundStyle(AppCleanColor.primaryAccent)
                 Text(L("splash.tagline"))
-                    .font(.footnote)
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(.secondary)
             }
             .padding(24)
-            .scaleEffect(isVisible ? 1 : 0.96)
+            .scaleEffect(isVisible ? 1 : 0.94)
             .opacity(isVisible ? 1 : 0)
         }
         .onAppear {
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.82)) {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.78)) {
                 isVisible = true
             }
         }
@@ -104,18 +99,20 @@ private struct StartView: View {
                 VStack(alignment: .leading, spacing: 24) {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(L("start.eyebrow"))
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(StudyTheme.accent)
-                            .textCase(.uppercase)
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .foregroundStyle(AppCleanColor.coral)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(AppCleanColor.coral.opacity(0.14)))
 
                         Text(L("start.title"))
-                            .font(.system(.largeTitle, design: .default, weight: .semibold))
+                            .font(.system(size: 30, weight: .heavy, design: .rounded))
                             .fixedSize(horizontal: false, vertical: true)
 
                         Text(L("start.subtitle"))
-                            .font(.callout)
+                            .font(.system(size: 15, weight: .medium, design: .rounded))
                             .foregroundStyle(.secondary)
-                            .lineSpacing(2)
+                            .lineSpacing(3)
                     }
                     .padding(.top, 14)
                     .opacity(animateIn ? 1 : 0)
