@@ -1,44 +1,48 @@
-# PresentMemo
+# PresentMemo (MAIORAL)
 
+学会発表やプレゼン前に、専門用語やスピーチ原稿を短時間で覚えるための iOS 向け暗記アプリです。  
+デッキ作成からフラッシュカード学習、クイズ、聞き流し、スライドリハーサルまでを1つのアプリで完結できます。
 
-<img width="100"  alt="Simulator Screenshot - iPhone 17 - 2026-05-05 at 14 35 56" src="https://github.com/user-attachments/assets/2a169129-1727-4e09-a898-be5c1ff2a161" />
-<img width="100"  alt="Simulator Screenshot - iPhone 17 - 2026-05-05 at 14 39 28" src="https://github.com/user-attachments/assets/3b6360c9-cf47-4900-bc74-4141a8169090" />
-<img width="100"  alt="Simulator Screenshot - iPhone 17 - 2026-05-05 at 14 38 40" src="https://github.com/user-attachments/assets/8d95681a-3e65-4d4e-a1d8-6a3f275276f9" />
-<img width="100"  alt="Simulator Screenshot - iPhone 17 - 2026-05-05 at 14 38 31" src="https://github.com/user-attachments/assets/d9ad9dd5-38bd-48b2-be5e-a30bfc11454e" />
-<img width="100"  alt="Simulator Screenshot - iPhone 17 - 2026-05-05 at 14 38 19" src="https://github.com/user-attachments/assets/44368db1-4816-414b-be30-bd9262bf5614" />
-<img width="100" alt="Simulator Screenshot - iPhone 17 - 2026-05-05 at 14 37 21" src="https://github.com/user-attachments/assets/a30b9697-bfb7-4dc4-8fe6-9a87ca071c39" />
-<img width="100"  alt="Simulator Screenshot - iPhone 17 - 2026-05-05 at 14 37 04" src="https://github.com/user-attachments/assets/a7e2f6ef-6281-45d9-8d2a-e57316985518" />
-<img width="100"  alt="Simulator Screenshot - iPhone 17 - 2026-05-05 at 14 36 48" src="https://github.com/user-attachments/assets/9eb190a3-c189-40c0-ba6b-66dd65f4a1f9" />
+## スクリーンショット
 
-こんなこと、ありませんか？
-
-・発表、もうすぐなのに専門用語があやしい
-・復習しようと思ってたのに、気づいたら前日
-
-MAIORAL（マイオーラル）は、
-そんな「発表前、時間ない！」を助けるアプリです。
-
-やることはシンプル。
-作る → 覚える → 確認する → 話せるようにする。
+<p align="left">
+  <img src="screenshots/01_home.png" width="180" alt="ホーム画面" />
+  <img src="screenshots/02_deck_detail.png" width="180" alt="デッキ詳細" />
+  <img src="screenshots/03_study.png" width="180" alt="フラッシュカード学習" />
+  <img src="screenshots/04_quiz.png" width="180" alt="クイズ" />
+  <img src="screenshots/05_profile.png" width="180" alt="マイプロフィール" />
+  <img src="screenshots/06_home_dark.png" width="180" alt="ダークモード" />
+</p>
 
 ## 主な機能
-・デッキ作成（手入力 / CSV / PDF / PPTX）
-・フラッシュカード学習
-・クイズで理解度チェック
-・聞き流し（英訳→和訳、英訳のみ、ループ、再生間隔）
-・通知でランダム単語リマインド
-・発表向けリハーサル
 
-つまり、
-「覚えるだけ」で終わらず、
-「本番で口から出る」まで持っていくのがMAIORALです。
+- **デッキ作成**
+  - 手入力、CSV、PDF、PowerPoint（スライドPDF）、原稿テキストのコピペに対応
+  - 学会頻出語彙を収録したデフォルトデッキ付き
+- **フラッシュカード学習**
+  - カードのめくり・スワイプ操作で「覚えた / 復習」をサクサク仕分け
+  - 読み上げ機能・スライド元ページの確認に対応
+- **4択クイズ**
+  - 理解度チェックと、間違えた問題だけの再挑戦が可能
+- **聞き流しモード**
+  - 英訳→和訳 / 英訳のみ、ループ再生、再生速度・間隔の調整に対応
+- **スライドリハーサル**
+  - スライド表示 → キーワード表示 → 全文表示の段階的な練習
+  - 発表予定日のカウントダウン表示
+- **継続サポート**
+  - デイリーミッション、連続学習日数、XP・レベル管理
+  - 曜日・時間指定のリマインダー通知
+  - ライトモード / ダークモード対応
 
-発表前の追い込み、ちょっとだけラクにしませんか？
+## 動作環境
 
-## Privacy Policy
+- iOS 18.0 以降
+- Xcode 16 以降 / SwiftUI
 
-【利用者情報の第三者提供】  
-本アプリでは、利用者の個人情報を第三者へ提供することはありません。<br><br>
+## プライバシーポリシー
 
-お問い合わせ先  
-ご不明な点がありましたら、vivithotta@icloud.comまでお問合せください。<br><br>
+**利用者情報の第三者提供**  
+本アプリでは、利用者の個人情報を第三者へ提供することはありません。
+
+**お問い合わせ先**  
+ご不明な点がありましたら、vivithotta@icloud.com までお問い合わせください。
